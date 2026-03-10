@@ -6,18 +6,25 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router';
-import { Tabs, TabPanels, TabPanel } from '@carbon/react';
+import {
+  Tabs,
+  TabList,
+  Tab,
+  TabPanels,
+  TabPanel,
+  Button,
+  OverflowMenu,
+  OverflowMenuItem,
+} from '@carbon/react';
+import { Close, Minimize } from '@carbon/icons-react';
 import classNames from 'classnames';
 import { SidekickHeader } from './SidekickHeader';
 import { OverviewTab } from './tabs/OverviewTab';
 import { AssistantTab } from './tabs/AssistantTab';
-import { getSidekickConfig } from './sidekickPageConfig';
 
 export const SidekickPanel = ({ open, onClose }) => {
   const [activeTab, setActiveTab] = useState(0);
-  const { pathname } = useLocation();
-  const pageConfig = getSidekickConfig(pathname);
+  const [isMaximized, setIsMaximized] = useState(false);
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -32,26 +39,104 @@ export const SidekickPanel = ({ open, onClose }) => {
       tabIndex={-1}
       className={classNames('cs--sidekick-panel', {
         'cs--sidekick-panel--open': open,
+        'cs--sidekick-panel--maximized': isMaximized,
       })}
       role="complementary"
       aria-label="Sidekick assistant panel"
       aria-hidden={!open}
     >
-      <Tabs
-        selectedIndex={activeTab}
-        onChange={({ selectedIndex }) => setActiveTab(selectedIndex)}
-      >
-        <SidekickHeader onClose={onClose} onMaximize={() => console.log('maximize')} />
-
-        <TabPanels>
-          <TabPanel>
-            <OverviewTab widgetIds={pageConfig.widgets} />
-          </TabPanel>
-          <TabPanel>
-            <AssistantTab />
-          </TabPanel>
-        </TabPanels>
-      </Tabs>
+      {isMaximized ? (
+        <div className="cs--maximized-body">
+          <div className="cs--maximized-overview">
+            <Tabs>
+              <div className="cs--sidekick-header">
+                <TabList aria-label="Overview panel">
+                  <Tab>Overview</Tab>
+                </TabList>
+              </div>
+              <TabPanels>
+                <TabPanel>
+                  <OverviewTab isMaximized={isMaximized} />
+                </TabPanel>
+              </TabPanels>
+            </Tabs>
+          </div>
+          <div className="cs--maximized-assistant">
+            <Tabs>
+              <div className="cs--sidekick-header">
+                <TabList aria-label="Assistant panel">
+                  <Tab>Assistant</Tab>
+                </TabList>
+                <div className="cs--sidekick-header__actions">
+                  <OverflowMenu
+                    aria-label="Sidekick options"
+                    flipped
+                    size="sm"
+                    align="bottom-end"
+                  >
+                    <OverflowMenuItem
+                      itemText="Open in full view"
+                      onClick={() => console.log('full view')}
+                    />
+                    <OverflowMenuItem
+                      itemText="Send feedback"
+                      onClick={() => console.log('feedback')}
+                    />
+                    <OverflowMenuItem
+                      itemText="Settings"
+                      onClick={() => console.log('settings')}
+                    />
+                  </OverflowMenu>
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    hasIconOnly
+                    renderIcon={Minimize}
+                    iconDescription="Minimize sidekick"
+                    onClick={() => setIsMaximized(false)}
+                    tooltipPosition="bottom"
+                    tooltipAlignment="center"
+                  />
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    hasIconOnly
+                    renderIcon={Close}
+                    iconDescription="Close sidekick"
+                    onClick={onClose}
+                    tooltipPosition="bottom"
+                    tooltipAlignment="end"
+                  />
+                </div>
+              </div>
+              <TabPanels>
+                <TabPanel>
+                  <AssistantTab />
+                </TabPanel>
+              </TabPanels>
+            </Tabs>
+          </div>
+        </div>
+      ) : (
+        <Tabs
+          selectedIndex={activeTab}
+          onChange={({ selectedIndex }) => setActiveTab(selectedIndex)}
+        >
+          <SidekickHeader
+            onClose={onClose}
+            onMaximize={() => setIsMaximized((prev) => !prev)}
+            isMaximized={isMaximized}
+          />
+          <TabPanels>
+            <TabPanel>
+              <OverviewTab isMaximized={isMaximized} />
+            </TabPanel>
+            <TabPanel>
+              <AssistantTab />
+            </TabPanel>
+          </TabPanels>
+        </Tabs>
+      )}
     </div>
   );
 };

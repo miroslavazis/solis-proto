@@ -38,6 +38,16 @@
     box-shadow: -4px 0 24px rgb(0 0 0 / 16%);
   }
 
+  &.cs--sidekick-panel--maximized {
+    inline-size: 100%;
+    inset-inline-start: 0;
+    box-shadow: none;
+
+    .cs--overview-tab {
+      padding: 0;
+    }
+  }
+
   // Force Tabs to fill the panel as a flex column
   > .cds--tabs {
     display: flex;
@@ -102,6 +112,49 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-03;
+}
+
+// ─── Maximized split layout ───────────────────────────────────────────────────
+
+.cs--maximized-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.cs--maximized-overview {
+  flex: 5; // 5/8 width
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-inline-end: 1px solid $border-subtle-01;
+
+  > .cds--tabs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+.cs--maximized-assistant {
+  flex: 3; // 3/8 width
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  > .cds--tabs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+// ─── Maximized priority rows ──────────────────────────────────────────────────
+
+.cs--priority-row {
+  padding-block: $spacing-05;
 }
 
 // ─── Widget cards ─────────────────────────────────────────────────────────────

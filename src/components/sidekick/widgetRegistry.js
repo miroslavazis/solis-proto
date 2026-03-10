@@ -8,22 +8,22 @@
 import { AnalyzeWidget } from './widgets/AnalyzeWidget';
 import { DataWidget } from './widgets/DataWidget';
 import { TeaserWidget } from './widgets/TeaserWidget';
+import analyzeConfig from './config/widgets/analyze.yaml';
 import dataIntegrationConfig from './config/widgets/data-integration.yaml';
 import optimizationConfig from './config/widgets/optimization.yaml';
 import resilienceConfig from './config/widgets/resilience.yaml';
 import vulnerabilitiesConfig from './config/widgets/vulnerabilities.yaml';
 
 /**
- * Maps widget ID strings (used in per-page YAML configs) to a component and
- * an optional config object. When config is present, OverviewTab passes it
- * as the `config` prop; otherwise the component is rendered with no props.
- *
- * Add new widgets here to make them available for page-level configuration.
+ * Maps widget IDs to a component, an optional config object, and a priority.
+ * Priority (sourced from each widget's YAML) controls render order in the
+ * Sidekick: 0 = highest, 3 = lowest. OverviewTab sorts by priority and
+ * renders all registered widgets on every page.
  */
 export const WIDGET_REGISTRY = {
-  analyze: { component: AnalyzeWidget },
-  'data-integration': { component: TeaserWidget, config: dataIntegrationConfig },
-  optimization: { component: TeaserWidget, config: optimizationConfig },
-  resilience: { component: DataWidget, config: resilienceConfig },
-  vulnerabilities: { component: DataWidget, config: vulnerabilitiesConfig },
+  analyze:           { component: AnalyzeWidget, priority: analyzeConfig.priority },
+  resilience:        { component: DataWidget,   config: resilienceConfig,        priority: resilienceConfig.priority },
+  vulnerabilities:   { component: DataWidget,   config: vulnerabilitiesConfig,   priority: vulnerabilitiesConfig.priority },
+  optimization:      { component: TeaserWidget, config: optimizationConfig,      priority: optimizationConfig.priority },
+  'data-integration':{ component: TeaserWidget, config: dataIntegrationConfig,   priority: dataIntegrationConfig.priority },
 };
