@@ -13,7 +13,6 @@ import {
   HeaderMenuButton,
   HeaderName,
   HeaderNavigation,
-  HeaderPanel,
   HeaderSideNavItems,
   SideNav,
   SideNavItems,
@@ -66,8 +65,8 @@ export const Nav = () => {
           isActive={isSideNavExpanded}
           aria-expanded={isSideNavExpanded}
         />
-        <HeaderName as={RouterLink} to="/" prefix="Carbon">
-          React starter
+        <HeaderName as={RouterLink} to="/" prefix="IBM">
+          Solis
         </HeaderName>
         {routesInHeader.length > 0 && (
           <HeaderNavigation aria-label="fed-at-ibm">
@@ -83,7 +82,6 @@ export const Nav = () => {
           </HeaderGlobalAction>
           <HeaderGlobalAction
             aria-label="Sidekick"
-            isActive={isSidekickOpen}
             onClick={handleSidekickToggle}
             tooltipAlignment="end"
           >
@@ -101,10 +99,8 @@ export const Nav = () => {
           </HeaderGlobalAction>
         </HeaderGlobalBar>
 
-        <HeaderPanel expanded={isProfileOpen} href="#profile-panel">
-          {isProfileOpen && <ProfilePanel />}
-        </HeaderPanel>
       </Header>
+      <ProfilePanel open={isProfileOpen} />
       <SidekickPanel
         open={isSidekickOpen}
         onClose={() => setIsSidekickOpen(false)}

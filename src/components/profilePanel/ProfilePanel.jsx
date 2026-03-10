@@ -5,11 +5,19 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import PropTypes from 'prop-types';
+import { useState, useEffect, useRef } from 'react';
 import classNames from 'classnames';
-import { useState } from 'react';
 
-import './profile-panel.scss';
+import {
+  Button,
+  Link,
+  Tab,
+  TabList,
+  TabPanel,
+  TabPanels,
+  Tabs,
+  TextArea,
+} from '@carbon/react';
 import { UserAvatar } from '@carbon/ibm-products';
 import {
   ThemeSettings,
@@ -22,9 +30,11 @@ import {
   setHeaderInverse as updateHeaderInverse,
 } from '../../utils/theme';
 
-export const ProfilePanel = ({ className }) => {
+export const ProfilePanel = ({ open }) => {
   // Get initial values from cookies (single call to avoid redundant parsing)
   const initialSettings = getThemeSettings();
+
+  const [activeTab, setActiveTab] = useState(0);
 
   const [themeSetting, setThemeSettingState] = useState(
     initialSettings.themeSetting,
@@ -33,6 +43,16 @@ export const ProfilePanel = ({ className }) => {
   const [themeMenuComplement, setThemeMenuComplementState] = useState(
     initialSettings.headerInverse,
   );
+
+  const [personalization, setPersonalization] = useState('');
+
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (open) {
+      panelRef.current?.focus();
+    }
+  }, [open]);
 
   // Update theme setting
   const handleThemeSettingChange = (value) => {
@@ -52,42 +72,108 @@ export const ProfilePanel = ({ className }) => {
   };
 
   return (
-    <div className={classNames(className, 'cs--profile-panel')}>
-      <div className="cs--profile-user-info">
-        <UserAvatar
-          name={userProfile.name}
-          renderIcon=""
-          size="lg"
-          tooltipAlignment="bottom"
-        />
-        <div className="cds--profile-user-info__text-wrapper">
-          <div className="cds--profile-user-info__name">{userProfile.name}</div>
-          <div className="cds--profile-user-info__email">
-            {userProfile.email}
-          </div>
+    <div
+      ref={panelRef}
+      tabIndex={-1}
+      className={classNames('cs--profile-panel', {
+        'cs--profile-panel--open': open,
+      })}
+      role="complementary"
+      aria-label="User profile panel"
+      aria-hidden={!open}
+    >
+      <Tabs
+        selectedIndex={activeTab}
+        onChange={({ selectedIndex }) => setActiveTab(selectedIndex)}
+      >
+        <div className="cs--sidekick-header">
+          <TabList>
+            <Tab>Global</Tab>
+            <Tab>Solis</Tab>
+          </TabList>
         </div>
-      </div>
 
-      <div className="cs--profile-settings">
-        <ThemeSettings>
-          <ThemeSwitcher
-            onChange={handleThemeSettingChange}
-            value={themeSetting}
-          ></ThemeSwitcher>
-          <ThemeMenuComplement
-            id="theme-menu-complement"
-            labelText="Complement menu theme"
-            checked={themeMenuComplement}
-            onChange={handleThemeMenuComplementChange}
-          />
-        </ThemeSettings>
-      </div>
+        <TabPanels>
+          <TabPanel>
+            <div className="cs--profile-tab">
+              <div className="cs--sidekick-widget cs--profile-user-info">
+                <div className="cs--profile-user-info__identity">
+                  <UserAvatar
+                    name={userProfile.name}
+                    renderIcon=""
+                    size="lg"
+                    tooltipAlignment="bottom"
+                  />
+                  <div className="cds--profile-user-info__text-wrapper">
+                    <div className="cds--profile-user-info__name">
+                      {userProfile.name}
+                    </div>
+                    <div className="cds--profile-user-info__email">
+                      {userProfile.email}
+                    </div>
+                  </div>
+                </div>
+
+                <ul className="cs--profile-links">
+                  <li className="cs--profile-link">
+                    <Link href="#">Account settings</Link>
+                  </li>
+                  <li className="cs--profile-link">
+                    <Link href="#">Terms of service</Link>
+                  </li>
+                  <li className="cs--profile-link">
+                    <Link href="#">Log out</Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="cs--sidekick-widget cs--profile-personalization">
+                <div className="cs--sidekick-widget__header">
+                  <h3 className="cs--sidekick-widget__title">About you</h3>
+                </div>
+                <p className="cs--sidekick-widget__body">
+                  Describe your role and how you use your products. This helps
+                  personalize your AI experience.
+                </p>
+                <TextArea
+                  id="profile-personalization"
+                  labelText=""
+                  placeholder="e.g. I'm a site reliability engineer managing cloud infrastructure for a fintech platform…"
+                  rows={4}
+                  value={personalization}
+                  onChange={(e) => setPersonalization(e.target.value)}
+                />
+                <div className="cs--profile-personalization__actions">
+                  <Button kind="primary" size="sm">
+                    Save
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </TabPanel>
+
+          <TabPanel>
+            <div className="cs--profile-tab">
+              <div className="cs--sidekick-widget cs--profile-settings">
+                <ThemeSettings>
+                  <ThemeSwitcher
+                    onChange={handleThemeSettingChange}
+                    value={themeSetting}
+                  ></ThemeSwitcher>
+                  <ThemeMenuComplement
+                    id="theme-menu-complement"
+                    labelText="Complement menu theme"
+                    checked={themeMenuComplement}
+                    onChange={handleThemeMenuComplementChange}
+                  />
+                </ThemeSettings>
+              </div>
+            </div>
+          </TabPanel>
+        </TabPanels>
+      </Tabs>
     </div>
   );
-};
-
-ProfilePanel.propTypes = {
-  className: PropTypes.string,
 };
 
 export default ProfilePanel;

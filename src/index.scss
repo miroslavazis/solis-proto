@@ -27,6 +27,7 @@
 @use 'components/commonHeader/commonHeader';
 @use 'components/footer/footer';
 @use 'components/sidekick/sidekick';
+@use 'components/profilePanel/profile-panel';
 
 @mixin light-brand {
   --light: 'true';

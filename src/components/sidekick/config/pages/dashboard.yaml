@@ -7,7 +7,7 @@
 # Widgets are rendered in the order listed.
 widgets:
   - analyze
-  - optimization
-  - data-integration
   - resilience
   - vulnerabilities
+  - optimization
+  - data-integration

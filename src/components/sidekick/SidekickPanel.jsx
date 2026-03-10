@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { Tabs, TabPanels, TabPanel } from '@carbon/react';
 import classNames from 'classnames';
@@ -18,9 +18,18 @@ export const SidekickPanel = ({ open, onClose }) => {
   const [activeTab, setActiveTab] = useState(0);
   const { pathname } = useLocation();
   const pageConfig = getSidekickConfig(pathname);
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (open) {
+      panelRef.current?.focus();
+    }
+  }, [open]);
 
   return (
     <div
+      ref={panelRef}
+      tabIndex={-1}
       className={classNames('cs--sidekick-panel', {
         'cs--sidekick-panel--open': open,
       })}
@@ -46,3 +55,5 @@ export const SidekickPanel = ({ open, onClose }) => {
     </div>
   );
 };
+
+export default SidekickPanel;
