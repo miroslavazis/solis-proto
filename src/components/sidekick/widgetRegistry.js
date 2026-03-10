@@ -8,11 +8,13 @@
 import { AnalyzeWidget } from './widgets/AnalyzeWidget';
 import { DataWidget } from './widgets/DataWidget';
 import { TeaserWidget } from './widgets/TeaserWidget';
-import analyzeConfig from './config/widgets/analyze.yaml';
-import dataIntegrationConfig from './config/widgets/data-integration.yaml';
-import optimizationConfig from './config/widgets/optimization.yaml';
-import resilienceConfig from './config/widgets/resilience.yaml';
-import vulnerabilitiesConfig from './config/widgets/vulnerabilities.yaml';
+import { WelcomeWidget } from './widgets/WelcomeWidget';
+import analyzeConfig from './config/widgets/analyze.json';
+import dataIntegrationConfig from './config/widgets/data-integration.json';
+import optimizationConfig from './config/widgets/optimization.json';
+import resilienceConfig from './config/widgets/resilience.json';
+import vulnerabilitiesConfig from './config/widgets/vulnerabilities.json';
+import welcomeConfig from './config/widgets/welcome.json';
 
 /**
  * Maps widget IDs to a component, an optional config object, and a priority.
@@ -20,10 +22,23 @@ import vulnerabilitiesConfig from './config/widgets/vulnerabilities.yaml';
  * Sidekick: 0 = highest, 3 = lowest. OverviewTab sorts by priority and
  * renders all registered widgets on every page.
  */
-export const WIDGET_REGISTRY = {
+const BASE_REGISTRY = {
   analyze:           { component: AnalyzeWidget, priority: analyzeConfig.priority },
   resilience:        { component: DataWidget,   config: resilienceConfig,        priority: resilienceConfig.priority },
   vulnerabilities:   { component: DataWidget,   config: vulnerabilitiesConfig,   priority: vulnerabilitiesConfig.priority },
   optimization:      { component: TeaserWidget, config: optimizationConfig,      priority: optimizationConfig.priority },
   'data-integration':{ component: TeaserWidget, config: dataIntegrationConfig,   priority: dataIntegrationConfig.priority },
+};
+
+const priority1Count = Object.values(BASE_REGISTRY).filter(
+  (w) => w.priority === 1
+).length;
+
+export const WIDGET_REGISTRY = {
+  welcome: {
+    component: WelcomeWidget,
+    config: { ...welcomeConfig, priority1Count },
+    priority: welcomeConfig.priority,
+  },
+  ...BASE_REGISTRY,
 };

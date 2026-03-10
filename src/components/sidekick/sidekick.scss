@@ -157,6 +157,27 @@
   padding-block: $spacing-05;
 }
 
+// ─── Welcome widget ───────────────────────────────────────────────────────────
+
+.cs--sidekick-widget.cs--welcome-widget {
+  border: none;
+  background-color: transparent;
+
+  .cs--welcome-widget__heading {
+    @include type-style('heading-05');
+
+    color: $text-primary;
+    margin: 0 0 $spacing-02;
+  }
+
+  .cs--welcome-widget__subheading {
+    @include type-style('body-compact-01');
+
+    color: $text-secondary;
+    margin: 0;
+  }
+}
+
 // ─── Widget cards ─────────────────────────────────────────────────────────────
 
 .cs--sidekick-widget {

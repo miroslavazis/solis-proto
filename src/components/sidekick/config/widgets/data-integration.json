@@ -1,0 +1,17 @@
+{
+  "priority": 3,
+  "title": "Data Integration",
+  "subtitle": "Powered by watsonx.data integration",
+  "body": "Scale the delivery of reliable data with a unified user experience for diverse data integration styles.",
+  "ctas": [
+    {
+      "label": "Learn more",
+      "href": "https://www.ibm.com/products/watsonx-data-integration"
+    },
+    {
+      "label": "Try it free",
+      "href": "https://ca-tor.dai.cloud.ibm.com/registration/stepone?context=df&apps=all&uucid=131cf8d6fab339d4",
+      "icon": "ArrowRight"
+    }
+  ]
+}
