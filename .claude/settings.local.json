@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint:style)",
+      "Bash(npx stylelint \"src/components/sidekick/sidekick.scss\")",
+      "Bash(npx cspell lint --quiet \"src/components/sidekick/config/**\" \"src/components/sidekick/widgetRegistry.js\" \"src/components/sidekick/sidekickPageConfig.js\" \"src/components/sidekick/widgets/DataWidget.jsx\")",
+      "Bash(npx eslint src/components/sidekick/widgets/TeaserWidget.jsx src/components/sidekick/widgets/OptimizationWidget.jsx --report-unused-disable-directives --max-warnings 0)",
+      "Bash(npx eslint src/components/sidekick/widgets/TeaserWidget.jsx --fix)"
+    ]
+  }
+}

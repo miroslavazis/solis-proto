@@ -1,0 +1,42 @@
+# Copyright IBM Corp. 2025
+#
+# This source code is licensed under the Apache-2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+
+title: Vulnerabilities
+infoDescription: About vulnerabilities
+
+metrics:
+  ariaLabel: Priority 1 metrics
+  items:
+    - label: Priority 1 CVEs
+      icon: CriticalSeverity
+      iconColor: error
+      value: 10
+      totalLabel: Total
+      total: 52
+    - label: Priority 1 exposures
+      icon: CriticalSeverity
+      iconColor: error
+      value: 2
+      totalLabel: Total
+      total: 8
+
+list:
+  label: Highest priority CVEs
+  ariaLabel: Highest priority CVEs
+  viewAllText: View all CVEs
+  total: 52
+  items:
+    - id: CVE-2020-35490
+      type: cve
+      riskScore: 10
+      remediation: Upgrade to jackson-databind 2.9.10.8 or later.
+    - id: CVE-2022-23305
+      type: cve
+      riskScore: 10
+      remediation: Upgrade to Log4j 2, which addresses numerous other issues from previous versions.
+    - id: CVE-2023-32697
+      type: cve
+      riskScore: 9.6
+      remediation: The issue has been fixed in version 3.41.2.2 of SQLite JDBC.
