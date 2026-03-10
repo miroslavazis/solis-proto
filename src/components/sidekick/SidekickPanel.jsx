@@ -6,18 +6,14 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router';
 import { Tabs, TabPanels, TabPanel } from '@carbon/react';
 import classNames from 'classnames';
 import { SidekickHeader } from './SidekickHeader';
 import { OverviewTab } from './tabs/OverviewTab';
 import { AssistantTab } from './tabs/AssistantTab';
-import { getSidekickConfig } from './sidekickPageConfig';
 
 export const SidekickPanel = ({ open, onClose }) => {
   const [activeTab, setActiveTab] = useState(0);
-  const { pathname } = useLocation();
-  const pageConfig = getSidekickConfig(pathname);
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -45,7 +41,7 @@ export const SidekickPanel = ({ open, onClose }) => {
 
         <TabPanels>
           <TabPanel>
-            <OverviewTab widgetIds={pageConfig.widgets} />
+            <OverviewTab />
           </TabPanel>
           <TabPanel>
             <AssistantTab />

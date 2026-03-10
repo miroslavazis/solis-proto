@@ -7,13 +7,14 @@
 
 import { WIDGET_REGISTRY } from '../widgetRegistry';
 
-export const OverviewTab = ({ widgetIds }) => (
+const sortedWidgets = Object.entries(WIDGET_REGISTRY).sort(
+  ([, a], [, b]) => a.priority - b.priority
+);
+
+export const OverviewTab = () => (
   <div className="cs--overview-tab">
-    {widgetIds.map((id) => {
-      const entry = WIDGET_REGISTRY[id];
-      if (!entry) return null;
-      const { component: Widget, config } = entry;
-      return config ? <Widget key={id} config={config} /> : <Widget key={id} />;
-    })}
+    {sortedWidgets.map(([id, { component: Widget, config }]) =>
+      config ? <Widget key={id} config={config} /> : <Widget key={id} />
+    )}
   </div>
 );
