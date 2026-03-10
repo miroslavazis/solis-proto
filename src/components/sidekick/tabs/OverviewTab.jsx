@@ -5,16 +5,40 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { Grid, Column } from '@carbon/react';
 import { WIDGET_REGISTRY } from '../widgetRegistry';
+
+const PRIORITY_LEVELS = [0, 1, 2, 3];
 
 const sortedWidgets = Object.entries(WIDGET_REGISTRY).sort(
   ([, a], [, b]) => a.priority - b.priority
 );
 
-export const OverviewTab = () => (
+const widgetsByPriority = sortedWidgets.reduce((acc, [id, entry]) => {
+  const p = entry.priority;
+  if (!acc[p]) acc[p] = [];
+  acc[p].push([id, entry]);
+  return acc;
+}, {});
+
+export const OverviewTab = ({ isMaximized }) => (
   <div className="cs--overview-tab">
-    {sortedWidgets.map(([id, { component: Widget, config }]) =>
-      config ? <Widget key={id} config={config} /> : <Widget key={id} />
+    {isMaximized ? (
+      PRIORITY_LEVELS.filter((p) => widgetsByPriority[p]?.length).map((p) => (
+        <div key={p} className="cs--priority-row">
+          <Grid narrow>
+            {widgetsByPriority[p].map(([id, { component: Widget, config }]) => (
+              <Column key={id} sm={4} md={4} lg={8}>
+                {config ? <Widget config={config} /> : <Widget />}
+              </Column>
+            ))}
+          </Grid>
+        </div>
+      ))
+    ) : (
+      sortedWidgets.map(([id, { component: Widget, config }]) =>
+        config ? <Widget key={id} config={config} /> : <Widget key={id} />
+      )
     )}
   </div>
 );

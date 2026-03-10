@@ -12,9 +12,9 @@ import {
   OverflowMenuItem,
   Button,
 } from '@carbon/react';
-import { Close, Maximize } from '@carbon/icons-react';
+import { Close, Maximize, Minimize } from '@carbon/icons-react';
 
-export const SidekickHeader = ({ onClose, onMaximize }) => (
+export const SidekickHeader = ({ onClose, onMaximize, isMaximized }) => (
   <div className="cs--sidekick-header">
     <TabList aria-label="Sidekick panel navigation">
       <Tab>Overview</Tab>
@@ -46,8 +46,8 @@ export const SidekickHeader = ({ onClose, onMaximize }) => (
         kind="ghost"
         size="sm"
         hasIconOnly
-        renderIcon={Maximize}
-        iconDescription="Maximize sidekick"
+        renderIcon={isMaximized ? Minimize : Maximize}
+        iconDescription={isMaximized ? 'Minimize sidekick' : 'Maximize sidekick'}
         onClick={onMaximize}
         tooltipPosition="bottom"
         tooltipAlignment="center"
