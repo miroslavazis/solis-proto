@@ -41,7 +41,7 @@ export const SidekickPanel = ({ open, onClose }) => {
         selectedIndex={activeTab}
         onChange={({ selectedIndex }) => setActiveTab(selectedIndex)}
       >
-        <SidekickHeader onClose={onClose} />
+        <SidekickHeader onClose={onClose} onMaximize={() => console.log('maximize')} />
 
         <TabPanels>
           <TabPanel>
