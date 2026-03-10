@@ -6,12 +6,11 @@
  */
 
 import react from '@vitejs/plugin-react-swc';
-import yaml from '@rollup/plugin-yaml';
 import { defineConfig } from 'vite';
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), yaml()],
+  plugins: [react()],
   test: {
     globals: true,
     environment: 'jsdom',

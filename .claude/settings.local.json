@@ -5,7 +5,10 @@
       "Bash(npx stylelint \"src/components/sidekick/sidekick.scss\")",
       "Bash(npx cspell lint --quiet \"src/components/sidekick/config/**\" \"src/components/sidekick/widgetRegistry.js\" \"src/components/sidekick/sidekickPageConfig.js\" \"src/components/sidekick/widgets/DataWidget.jsx\")",
       "Bash(npx eslint src/components/sidekick/widgets/TeaserWidget.jsx src/components/sidekick/widgets/OptimizationWidget.jsx --report-unused-disable-directives --max-warnings 0)",
-      "Bash(npx eslint src/components/sidekick/widgets/TeaserWidget.jsx --fix)"
+      "Bash(npx eslint src/components/sidekick/widgets/TeaserWidget.jsx --fix)",
+      "Bash(git add src/components/sidekick/config/widgets/analyze.json src/components/sidekick/config/widgets/data-integration.json src/components/sidekick/config/widgets/optimization.json src/components/sidekick/config/widgets/resilience.json src/components/sidekick/config/widgets/vulnerabilities.json src/components/sidekick/config/widgets/welcome.json src/components/sidekick/widgets/WelcomeWidget.jsx src/components/sidekick/sidekick.scss src/components/sidekick/widgetRegistry.js vite.config.js)",
+      "Bash(git add src/components/sidekick/config/widgets/analyze.yaml src/components/sidekick/config/widgets/data-integration.yaml src/components/sidekick/config/widgets/optimization.yaml src/components/sidekick/config/widgets/resilience.yaml src/components/sidekick/config/widgets/vulnerabilities.yaml)",
+      "Bash(git commit:*)"
     ]
   }
 }
