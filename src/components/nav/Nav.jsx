@@ -29,6 +29,7 @@ import {
 import { Link as RouterLink, useLocation } from 'react-router';
 import { ProfilePanel } from '../profilePanel/ProfilePanel';
 import { SidekickPanel } from '../sidekick/SidekickPanel';
+import { SidekickProvider } from '../../context/SidekickContext';
 
 import { routesInHeader, routesInSideNav } from '../../routes/config';
 import { NavHeaderItems } from './NavHeaderItems';
@@ -101,10 +102,12 @@ export const Nav = () => {
 
       </Header>
       <ProfilePanel open={isProfileOpen} />
-      <SidekickPanel
-        open={isSidekickOpen}
-        onClose={() => setIsSidekickOpen(false)}
-      />
+      <SidekickProvider>
+        <SidekickPanel
+          open={isSidekickOpen}
+          onClose={() => setIsSidekickOpen(false)}
+        />
+      </SidekickProvider>
       <SideNav
         aria-label="Side navigation"
         expanded={isSideNavExpanded}

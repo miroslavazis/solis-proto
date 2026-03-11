@@ -1,0 +1,43 @@
+/**
+ * Copyright IBM Corp. 2025
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+import { getChatResponse } from './chatService.js';
+
+/**
+ * POST /api/chat
+ *
+ * Accepts: { message: string }
+ * Returns: {
+ *   intent: { verb: string|null, noun: string|null, intent: string|null },
+ *   message: { role: 'assistant', name: string, segments: Array }
+ * }
+ */
+export const chat = async (req, res) => {
+  const { message } = req.body;
+
+  if (!message || typeof message !== 'string') {
+    return res.status(400).json({ message: 'Missing or invalid "message" field' });
+  }
+
+  try {
+    const { intent, responseText } = await getChatResponse(message);
+
+    return res.json({
+      intent,
+      message: {
+        role: 'assistant',
+        name: 'watsonx',
+        segments: [{ type: 'paragraph', text: responseText }],
+      },
+    });
+  } catch (error) {
+    console.error('Chat error:', error);
+    return res.status(500).json({ message: 'Failed to generate response' });
+  }
+};
+
+export default { chat };

@@ -9,6 +9,7 @@ import {
   getExternalPost,
   getExternalComments,
 } from '../service/externalHandlers.js';
+import { chat } from '../service/chatHandlers.js';
 
 /**
  * Registers all API routes on the given Express app instance.
@@ -23,10 +24,14 @@ export const getRoutes = (
   app,
   handlers = { getPost, getComments },
   externalHandlers = { getExternalPost, getExternalComments },
+  chatHandlers = { chat },
 ) => {
   // Client-facing API routes (these call the external routes below)
   app.get('/api/post/:id', handlers.getPost);
   app.get('/api/comments', handlers.getComments);
+
+  // Chat route — classifies intent and returns a Claude-generated response
+  app.post('/api/chat', chatHandlers.chat);
 
   // Mock "external" API routes (simulate external services)
   app.get('/api/external/post/:id', externalHandlers.getExternalPost);
