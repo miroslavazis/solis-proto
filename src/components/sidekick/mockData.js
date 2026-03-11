@@ -5,8 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// Swap these exports for real API data when ready.
-
 export const INITIAL_MESSAGES = [
   {
     id: 1,
@@ -52,18 +50,3 @@ export const INITIAL_MESSAGES = [
     ],
   },
 ];
-
-export const MOCK_ASSISTANT_REPLY = {
-  role: 'assistant',
-  name: 'watsonx',
-  segments: [
-    {
-      type: 'paragraph',
-      text: 'I understand. Based on the context available, this pattern is commonly associated with infrastructure-level events or dependency chain failures.',
-    },
-    {
-      type: 'paragraph',
-      text: 'Could you share more details about the time window or any recent changes to your environment?',
-    },
-  ],
-};

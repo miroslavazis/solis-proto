@@ -18,6 +18,9 @@ const ABORT_DELAY = 10000;
 // Create http server
 const app = express();
 
+// Parse JSON request bodies
+app.use(express.json());
+
 // Add Vite or respective production middlewares
 /** @type {import('vite').ViteDevServer | undefined} */
 let vite;

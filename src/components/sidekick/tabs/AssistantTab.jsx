@@ -5,15 +5,15 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useState, useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import { ChatMessage } from '../chat/ChatMessage';
 import { ChatInput } from '../chat/ChatInput';
-import { INITIAL_MESSAGES, MOCK_ASSISTANT_REPLY } from '../mockData';
+import { useSidekick } from '../../../context/SidekickContext';
+import { sendChatMessage } from '../../../api/chat';
 
 export const AssistantTab = () => {
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
-  const [isLoading, setIsLoading] = useState(false);
   const threadRef = useRef(null);
+  const { messages, setMessages, isLoading, setIsLoading, setUserIntent } = useSidekick();
 
   // Auto-scroll to the latest message
   useEffect(() => {
@@ -22,7 +22,7 @@ export const AssistantTab = () => {
     }
   }, [messages, isLoading]);
 
-  const handleSend = (text) => {
+  const handleSend = async (text) => {
     const userMessage = {
       id: Date.now(),
       role: 'user',
@@ -37,12 +37,15 @@ export const AssistantTab = () => {
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
 
-    // Mock assistant response after a short delay
-    setTimeout(() => {
+    try {
+      // Call chat API — classifies intent and returns a Claude-generated response
+      const { intent, message: assistantMessage } = await sendChatMessage(text);
+
+      setUserIntent(intent);
       setMessages((prev) => [
         ...prev,
         {
-          ...MOCK_ASSISTANT_REPLY,
+          ...assistantMessage,
           id: Date.now() + 1,
           timestamp: new Date().toLocaleTimeString('en-US', {
             hour: '2-digit',
@@ -51,8 +54,11 @@ export const AssistantTab = () => {
           }),
         },
       ]);
+    } catch (error) {
+      console.error('Chat request failed:', error);
+    } finally {
       setIsLoading(false);
-    }, 1200);
+    }
   };
 
   return (
