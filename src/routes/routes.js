@@ -10,6 +10,7 @@ import {
   getExternalComments,
 } from '../service/externalHandlers.js';
 import { chat } from '../service/chatHandlers.js';
+import defaultAlmHandlers from '../service/almHandlers.js';
 
 /**
  * Registers all API routes on the given Express app instance.
@@ -25,6 +26,7 @@ export const getRoutes = (
   handlers = { getPost, getComments },
   externalHandlers = { getExternalPost, getExternalComments },
   chatHandlers = { chat },
+  almHandlers = defaultAlmHandlers,
 ) => {
   // Client-facing API routes (these call the external routes below)
   app.get('/api/post/:id', handlers.getPost);
@@ -36,4 +38,16 @@ export const getRoutes = (
   // Mock "external" API routes (simulate external services)
   app.get('/api/external/post/:id', externalHandlers.getExternalPost);
   app.get('/api/external/comments', externalHandlers.getExternalComments);
+
+  // ALM fake database routes
+  app.get('/api/alm/locations', almHandlers.getLocations);
+  app.get('/api/alm/assembly-lines', almHandlers.getAssemblyLines);
+  app.get('/api/alm/assets', almHandlers.getAssets);
+  app.get('/api/alm/assets/:id', almHandlers.getAsset);
+  app.get('/api/alm/technicians', almHandlers.getTechnicians);
+  app.get('/api/alm/suppliers', almHandlers.getSuppliers);
+  app.get('/api/alm/parts', almHandlers.getParts);
+  app.get('/api/alm/inventory', almHandlers.getInventory);
+  app.get('/api/alm/work-orders', almHandlers.getWorkOrders);
+  app.get('/api/alm/work-orders/:id', almHandlers.getWorkOrder);
 };
