@@ -97,9 +97,16 @@ export const resolveIntent = async (text) => {
   let noun = null;
 
   try {
-    const parsed = JSON.parse(raw);
-    verb = MODES.includes(parsed.verb) ? parsed.verb : null;
-    noun = DOMAIN_OBJECTS.includes(parsed.noun) ? parsed.noun : null;
+    // Extract the first JSON object found — handles markdown code fences or extra text
+    const jsonMatch = raw.match(/\{[\s\S]*?\}/);
+    const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+
+    // Case-insensitive match against canonical values
+    const rawVerb = typeof parsed.verb === 'string' ? parsed.verb.trim() : null;
+    const rawNoun = typeof parsed.noun === 'string' ? parsed.noun.trim() : null;
+
+    verb = MODES.find((m) => m.toLowerCase() === rawVerb?.toLowerCase()) ?? null;
+    noun = DOMAIN_OBJECTS.find((d) => d.toLowerCase() === rawNoun?.toLowerCase()) ?? null;
   } catch {
     // If parsing fails, intent remains null
   }
