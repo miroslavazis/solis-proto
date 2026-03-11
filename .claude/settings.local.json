@@ -14,7 +14,10 @@
       "Bash(git add .gitignore package.json package-lock.json src/server.js src/routes/routes.js src/components/nav/Nav.jsx src/components/sidekick/mockData.js src/components/sidekick/tabs/AssistantTab.jsx src/api/chat.js src/context/SidekickContext.jsx src/service/chatHandlers.js src/service/chatService.js src/service/intentService.js)",
       "Bash(want to monitor your work orders.\"\\).:*)",
       "Bash(gh pr:*)",
-      "Bash(git push origin intent)"
+      "Bash(git push origin intent)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(git add src/context/SidekickContext.jsx src/components/sidekick/SidekickPanel.jsx src/components/sidekick/tabs/AssistantTab.jsx src/components/sidekick/tabs/WorkspaceTab.jsx src/components/sidekick/sidekick.scss src/service/intentService.js)",
+      "Bash(git push -u origin assistant-tab-creation)"
     ]
   }
 }
