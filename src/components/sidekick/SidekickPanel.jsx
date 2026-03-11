@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   Tabs,
   TabList,
@@ -21,10 +21,19 @@ import classNames from 'classnames';
 import { SidekickHeader } from './SidekickHeader';
 import { OverviewTab } from './tabs/OverviewTab';
 import { AssistantTab } from './tabs/AssistantTab';
+import { WorkspaceTab } from './tabs/WorkspaceTab';
+import { useSidekick } from '../../context/SidekickContext';
 
 export const SidekickPanel = ({ open, onClose }) => {
-  const [activeTab, setActiveTab] = useState(0);
-  const [isMaximized, setIsMaximized] = useState(false);
+  const {
+    isMaximized,
+    setIsMaximized,
+    workspaceTabs,
+    activeWorkspaceIndex,
+    setActiveWorkspaceIndex,
+    removeWorkspaceTab,
+  } = useSidekick();
+
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -48,16 +57,49 @@ export const SidekickPanel = ({ open, onClose }) => {
       {isMaximized ? (
         <div className="cs--maximized-body">
           <div className="cs--maximized-overview">
-            <Tabs>
+            <Tabs
+              selectedIndex={activeWorkspaceIndex}
+              onChange={({ selectedIndex }) => setActiveWorkspaceIndex(selectedIndex)}
+            >
               <div className="cs--sidekick-header">
                 <TabList aria-label="Overview panel">
                   <Tab>Overview</Tab>
+                  {workspaceTabs.map((tab) => (
+                    <Tab key={tab.id}>
+                      <span className="cs--workspace-tab-label">
+                        {tab.label}
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          className="cs--workspace-tab-close"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeWorkspaceTab(tab.id);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.stopPropagation();
+                              removeWorkspaceTab(tab.id);
+                            }
+                          }}
+                          aria-label={`Close ${tab.label}`}
+                        >
+                          <Close size={12} />
+                        </span>
+                      </span>
+                    </Tab>
+                  ))}
                 </TabList>
               </div>
               <TabPanels>
                 <TabPanel>
                   <OverviewTab isMaximized={isMaximized} />
                 </TabPanel>
+                {workspaceTabs.map((tab) => (
+                  <TabPanel key={tab.id}>
+                    <WorkspaceTab type={tab.type} label={tab.label} />
+                  </TabPanel>
+                ))}
               </TabPanels>
             </Tabs>
           </div>
@@ -118,10 +160,7 @@ export const SidekickPanel = ({ open, onClose }) => {
           </div>
         </div>
       ) : (
-        <Tabs
-          selectedIndex={activeTab}
-          onChange={({ selectedIndex }) => setActiveTab(selectedIndex)}
-        >
+        <Tabs>
           <SidekickHeader
             onClose={onClose}
             onMaximize={() => setIsMaximized((prev) => !prev)}

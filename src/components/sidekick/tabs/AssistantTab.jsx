@@ -13,7 +13,7 @@ import { sendChatMessage } from '../../../api/chat';
 
 export const AssistantTab = () => {
   const threadRef = useRef(null);
-  const { messages, setMessages, isLoading, setIsLoading, setUserIntent } = useSidekick();
+  const { messages, setMessages, isLoading, setIsLoading, setUserIntent, addWorkspaceTab } = useSidekick();
 
   // Auto-scroll to the latest message
   useEffect(() => {
@@ -42,6 +42,9 @@ export const AssistantTab = () => {
       const { intent, message: assistantMessage } = await sendChatMessage(text);
 
       setUserIntent(intent);
+      if (intent.verb) {
+        addWorkspaceTab(intent);
+      }
       setMessages((prev) => [
         ...prev,
         {
