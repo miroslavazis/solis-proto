@@ -10,27 +10,29 @@ import Anthropic from '@anthropic-ai/sdk';
 /**
  * MODE DEFINITIONS (verb)
  *
- * Monitor — A customer must continuously observe a changing set of entities,
- *   signals, or conditions, evaluate them against expected norms or policies,
- *   and detect exceptions that may require attention or intervention.
- *   Sample utterances: "Show me all of my", "Bring up a view of all my"
+ * Monitor — A customer must watch a live dashboard or feed of signals,
+ *   KPIs, or conditions over time and be alerted to anomalies or threshold
+ *   breaches. Focus is on continuous observation, not individual records.
+ *   Sample utterances: "Monitor", "Watch", "Track", "Alert me", "Dashboard",
+ *   "Keep an eye on", "What's the health of"
  *
  * Analyze — A customer must explore data, evidence, or records to understand
  *   what is happening, why it is happening, or what to do next.
- *   Sample utterances: "Zoom in", "Tell me more about", "Show me more about"
+ *   Sample utterances: "Zoom in", "Tell me more about", "Show me more about",
+ *   "Why did", "What caused", "Analyze", "Investigate"
  *
  * Compose — A customer must assemble and refine a structured output using
  *   reusable parts, templates, rules, or original content until it is ready
  *   to review, publish, execute, or hand off.
- *   Sample utterances: "I want to make", "Let's make", "Create", "Make"
+ *   Sample utterances: "I want to make", "Let's make", "Create", "Make",
+ *   "Write", "Draft", "Build", "Generate a report"
  *
- * Operate — A customer must move work from intake through execution and
- *   resolution across a set of tasks, records, cases, jobs, or work orders.
- *   Each unit of work has a status, owner, priority, history, related context,
- *   and required next steps, and the user must retrieve the right information,
- *   make decisions, coordinate handoffs, and carry out or oversee the work
- *   to completion.
- *   Sample utterances: "List out"
+ * Operate — A customer needs a list of actionable records (work orders,
+ *   tasks, cases, assets) to review, prioritize, assign, update, or act on.
+ *   Focus is on individual records and taking action, not aggregate dashboards.
+ *   Sample utterances: "List", "Show me a list of", "Show me all", "Get me",
+ *   "What are my", "Which work orders", "Open work orders", "Assign",
+ *   "Update", "Close out", "What's the status of"
  */
 const MODES = ['Monitor', 'Analyze', 'Compose', 'Operate'];
 
@@ -55,10 +57,16 @@ const SYSTEM_PROMPT = `You are an intent classifier for an asset lifecycle manag
 Classify the user's message into exactly one MODE and zero or one DOMAIN OBJECT from the lists below.
 
 MODES:
-- Monitor: A customer must continuously observe a changing set of entities, signals, or conditions, evaluate them against expected norms or policies, and detect exceptions that may require attention or intervention.
-- Analyze: A customer must explore data, evidence, or records to understand what is happening, why it is happening, or what to do next.
-- Compose: A customer must assemble and refine a structured output using reusable parts, templates, rules, or original content until it is ready to review, publish, execute, or hand off.
-- Operate: A customer must move work from intake through execution and resolution across a set of tasks, records, cases, jobs, or work orders.
+- Monitor: Watch a live dashboard or feed of signals and KPIs over time; alerts and threshold breaches; continuous observation — NOT individual records or lists.
+- Analyze: Explore data or records to understand what happened, why, or what to do next; deep-dive into a specific entity or event.
+- Compose: Assemble, write, or generate a structured artifact — report, document, form, template — that will be reviewed or published.
+- Operate: Retrieve, list, assign, update, or act on individual records (work orders, assets, tasks, cases); anything involving a list of actionable items or taking action on a specific record.
+
+KEY DISTINCTION — Monitor vs Operate:
+- "Show me a list of work orders" → Operate (list of records to act on)
+- "Monitor my assets" → Monitor (live dashboard / ongoing observation)
+- "What are my open work orders?" → Operate (retrieving records)
+- "Track asset health over time" → Monitor (continuous observation)
 
 DOMAIN OBJECTS:
 ${DOMAIN_OBJECTS.join(', ')}
@@ -69,10 +77,19 @@ Return ONLY valid JSON with this exact structure — no explanation, no markdown
 Use JSON null (not the string "null") for any field that cannot be confidently determined from the message.
 
 Examples:
-- "Show me all of my work orders" → {"verb": "Monitor", "noun": "Work Order"}
+- "Show me a list of work orders" → {"verb": "Operate", "noun": "Work Order"}
+- "Show me all my open work orders" → {"verb": "Operate", "noun": "Work Order"}
+- "What work orders are assigned to me?" → {"verb": "Operate", "noun": "Work Order"}
+- "Monitor my assembly lines" → {"verb": "Monitor", "noun": "Assembly Line"}
+- "Keep an eye on asset health" → {"verb": "Monitor", "noun": "Asset"}
+- "Give me an overview of my assets" → {"verb": "Monitor", "noun": "Asset"}
 - "Tell me more about this incident" → {"verb": "Analyze", "noun": "Incident"}
-- "Create a new service request" → {"verb": "Compose", "noun": "Service"}
-- "List out my assets" → {"verb": "Operate", "noun": "Asset"}
+- "Why did the error rate spike?" → {"verb": "Analyze", "noun": null}
+- "Show me the details of this work order" → {"verb": "Analyze", "noun": "Work Order"}
+- "Create a maintenance report" → {"verb": "Compose", "noun": null}
+- "Show me a list of work orders" → {"verb": "Operate", "noun": "Work Order"}
+- "Bring up a list of open work orders" → {"verb": "Operate", "noun": "Work Order"}
+- "Assign this work order to Maria" → {"verb": "Operate", "noun": "Work Order"}
 - "hello" → {"verb": null, "noun": null}`;
 
 const client = new Anthropic();

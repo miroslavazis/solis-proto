@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Tabs,
   TabList,
@@ -22,18 +22,22 @@ import { SidekickHeader } from './SidekickHeader';
 import { OverviewTab } from './tabs/OverviewTab';
 import { AssistantTab } from './tabs/AssistantTab';
 import { WorkspaceTab } from './tabs/WorkspaceTab';
+import { ChatInput } from './chat/ChatInput';
 import { useSidekick } from '../../context/SidekickContext';
 
 export const SidekickPanel = ({ open, onClose }) => {
   const {
     isMaximized,
     setIsMaximized,
+    isLoading,
     workspaceTabs,
     activeWorkspaceIndex,
     setActiveWorkspaceIndex,
     removeWorkspaceTab,
+    sendMessage,
   } = useSidekick();
 
+  const [activePanelTab, setActivePanelTab] = useState(0);
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -157,24 +161,37 @@ export const SidekickPanel = ({ open, onClose }) => {
                 </TabPanel>
               </TabPanels>
             </Tabs>
+            <ChatInput onSend={sendMessage} disabled={isLoading} />
           </div>
         </div>
       ) : (
-        <Tabs>
-          <SidekickHeader
-            onClose={onClose}
-            onMaximize={() => setIsMaximized((prev) => !prev)}
-            isMaximized={isMaximized}
+        <>
+          <Tabs
+            selectedIndex={activePanelTab}
+            onChange={({ selectedIndex }) => setActivePanelTab(selectedIndex)}
+          >
+            <SidekickHeader
+              onClose={onClose}
+              onMaximize={() => setIsMaximized((prev) => !prev)}
+              isMaximized={isMaximized}
+            />
+            <TabPanels>
+              <TabPanel>
+                <OverviewTab isMaximized={isMaximized} />
+              </TabPanel>
+              <TabPanel>
+                <AssistantTab />
+              </TabPanel>
+            </TabPanels>
+          </Tabs>
+          <ChatInput
+            onSend={(text) => {
+              setActivePanelTab(1);
+              sendMessage(text);
+            }}
+            disabled={isLoading}
           />
-          <TabPanels>
-            <TabPanel>
-              <OverviewTab isMaximized={isMaximized} />
-            </TabPanel>
-            <TabPanel>
-              <AssistantTab />
-            </TabPanel>
-          </TabPanels>
-        </Tabs>
+        </>
       )}
     </div>
   );

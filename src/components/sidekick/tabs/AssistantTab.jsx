@@ -7,13 +7,11 @@
 
 import { useRef, useEffect } from 'react';
 import { ChatMessage } from '../chat/ChatMessage';
-import { ChatInput } from '../chat/ChatInput';
 import { useSidekick } from '../../../context/SidekickContext';
-import { sendChatMessage } from '../../../api/chat';
 
 export const AssistantTab = () => {
   const threadRef = useRef(null);
-  const { messages, setMessages, isLoading, setIsLoading, setUserIntent, addWorkspaceTab } = useSidekick();
+  const { messages, isLoading } = useSidekick();
 
   // Auto-scroll to the latest message
   useEffect(() => {
@@ -21,48 +19,6 @@ export const AssistantTab = () => {
       threadRef.current.scrollTop = threadRef.current.scrollHeight;
     }
   }, [messages, isLoading]);
-
-  const handleSend = async (text) => {
-    const userMessage = {
-      id: Date.now(),
-      role: 'user',
-      content: text,
-      timestamp: new Date().toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }),
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
-    setIsLoading(true);
-
-    try {
-      // Call chat API — classifies intent and returns a Claude-generated response
-      const { intent, message: assistantMessage } = await sendChatMessage(text);
-
-      setUserIntent(intent);
-      if (intent.verb) {
-        addWorkspaceTab(intent);
-      }
-      setMessages((prev) => [
-        ...prev,
-        {
-          ...assistantMessage,
-          id: Date.now() + 1,
-          timestamp: new Date().toLocaleTimeString('en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-          }),
-        },
-      ]);
-    } catch (error) {
-      console.error('Chat request failed:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div className="cs--assistant-tab">
@@ -88,8 +44,6 @@ export const AssistantTab = () => {
           </div>
         )}
       </div>
-
-      <ChatInput onSend={handleSend} disabled={isLoading} />
     </div>
   );
 };

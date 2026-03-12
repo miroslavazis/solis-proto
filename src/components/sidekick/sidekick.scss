@@ -632,6 +632,67 @@
   }
 }
 
+// ─── Compose workspace ────────────────────────────────────────────────────────
+
+.cs--compose-workspace {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+.cs--compose-floating-palette {
+  position: absolute;
+  inset-block-start: $spacing-04;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  gap: $spacing-01;
+  background-color: $layer;
+  border: 1px solid $border-subtle-01;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
+  padding: $spacing-02;
+  border-radius: 4px;
+}
+
+.cs--compose-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background-color: $background;
+  background-image: radial-gradient(circle, $border-subtle-01 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs--compose-canvas__empty {
+  @include type-style('body-compact-01');
+
+  color: $text-placeholder;
+}
+
+// ─── Operate workspace ────────────────────────────────────────────────────────
+
+.cs--operate-table {
+  margin-block-start: $spacing-05;
+}
+
+.cs--operate-stat__value {
+  @include type-style('heading-05');
+
+  color: $text-primary;
+  margin-block: $spacing-02 $spacing-01;
+  line-height: 1;
+}
+
+.cs--operate-stat__label {
+  @include type-style('label-01');
+
+  color: $text-secondary;
+}
+
 // ─── Workspace tabs ───────────────────────────────────────────────────────────
 
 .cs--workspace-tab-label {
@@ -673,6 +734,122 @@
   @include type-style('body-compact-01');
 
   color: $text-helper;
+}
+
+// ─── Data viz widget ──────────────────────────────────────────────────────────
+
+.cs--data-viz-error {
+  @include type-style('body-compact-01');
+
+  color: $support-error;
+}
+
+// Remove the bottom margin/border from the metrics grid when it's the last
+// element in the DataVizWidget (no list section follows it).
+.cs--data-viz-metrics {
+  margin-block-end: 0;
+  padding-block-end: 0;
+  border-block-end: none;
+}
+
+// The table bleeds to the card edges for a compact, spreadsheet-like look.
+.cs--data-viz-table {
+  overflow-x: auto;
+  margin-inline: #{-$spacing-05};
+
+  .cds--data-table-container {
+    padding: 0;
+    min-inline-size: unset;
+  }
+
+  .cds--data-table {
+    min-inline-size: unset;
+  }
+}
+
+// ─── Bar chart ────────────────────────────────────────────────────────────────
+
+.cs--bar-chart {
+  list-style: none;
+  padding: 0;
+  margin-block-start: $spacing-03;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-02;
+}
+
+.cs--bar-chart__item {
+  display: grid;
+  grid-template-columns: 7rem 1fr 2.5rem;
+  align-items: center;
+  gap: $spacing-02;
+}
+
+.cs--bar-chart__key {
+  @include type-style('label-01');
+
+  color: $text-secondary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs--bar-chart__track {
+  background-color: $layer-accent;
+  block-size: $spacing-04;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.cs--bar-chart__fill {
+  block-size: 100%;
+  background-color: $interactive;
+  border-radius: 2px;
+}
+
+.cs--bar-chart__val {
+  @include type-style('label-01');
+
+  color: $text-primary;
+  font-weight: 600;
+  text-align: end;
+}
+
+// ─── Line chart ───────────────────────────────────────────────────────────────
+
+.cs--line-chart-wrapper {
+  margin-block-start: $spacing-03;
+}
+
+.cs--line-chart {
+  inline-size: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.cs--line-chart__line {
+  fill: none;
+  stroke: $interactive;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cs--line-chart__dot {
+  fill: $interactive;
+}
+
+.cs--line-chart__x-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: $spacing-01;
+
+  span {
+    @include type-style('label-01');
+
+    color: $text-secondary;
+  }
 }
 
 // ─── Chat input area ──────────────────────────────────────────────────────────

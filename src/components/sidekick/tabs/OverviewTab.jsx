@@ -27,11 +27,13 @@ export const OverviewTab = ({ isMaximized }) => (
       PRIORITY_LEVELS.filter((p) => widgetsByPriority[p]?.length).map((p) => (
         <div key={p} className="cs--priority-row">
           <Grid narrow>
-            {widgetsByPriority[p].map(([id, { component: Widget, config }]) => (
-              <Column key={id} sm={4} md={4} lg={8}>
-                {config ? <Widget config={config} /> : <Widget />}
-              </Column>
-            ))}
+            {widgetsByPriority[p]
+              .filter(([, entry]) => !entry.hideWhenMaximized)
+              .map(([id, { component: Widget, config }]) => (
+                <Column key={id} sm={4} md={4} lg={8}>
+                  {config ? <Widget config={config} /> : <Widget />}
+                </Column>
+              ))}
           </Grid>
         </div>
       ))
