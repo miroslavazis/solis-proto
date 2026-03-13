@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2025
+ * Copyright IBM Corp. 2025, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -8,40 +8,317 @@
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type' as *;
 @use '@carbon/react/scss/breakpoint' as *;
+@use '@carbon/react/scss/theme' as *;
+@use '@carbon/react/scss/colors' as *;
 
-.cs--welcome__callout {
-  margin-block-start: $spacing-10;
+// ─── Top section (hero + feature cards) ─────────────────────────────────────
+
+.cs--wxd-top-section {
+  background-color: $background;
+  background-image: url('./dark-theme-illustration.svg');
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: auto 100%;
+  border-block-end: 1px solid $border-subtle-01;
+  padding-block-end: $spacing-06;
 }
 
-.cs--welcome__about {
-  @include breakpoint-up(md) {
-    grid-auto-rows: 1fr;
-  }
+// ─── Hero ───────────────────────────────────────────────────────────────────
 
-  @include breakpoint-up(xlg) {
-    grid-auto-rows: initial;
-  }
-
-  row-gap: $spacing-07;
+.cs--wxd-hero {
+  padding-block: $spacing-07 $spacing-05;
 }
 
-.cs--welcome__features {
-  row-gap: $spacing-07;
+.cs--wxd-hero__title {
+  @include type-style('heading-05');
+  color: $text-primary;
+  margin-block-end: $spacing-03;
 }
 
-:where(.cs--welcome__about, .cs--welcome__features) .cs--welcome__heading {
-  // reduce space between callout and first tile when row gap applies
-  margin-block-end: calc(-1 * #{$spacing-05});
+.cs--wxd-hero__subtitle {
+  @include type-style('body-01');
+  color: $text-secondary;
 }
 
-.cs--welcome__highlight-tile {
+// ─── Feature tiles ──────────────────────────────────────────────────────────
+
+.cs--wxd-features {
+  padding-block-start: 0;
+  row-gap: $spacing-05;
+}
+
+.cs--wxd-feature-tile {
   block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: $spacing-04 $spacing-05;
+
+  &.cds--tile {
+    background-color: $layer-01;
+  }
+}
+
+.cs--wxd-feature-tile__icon {
+  color: $text-secondary;
+  margin-block-end: $spacing-05;
+  flex-shrink: 0;
+}
+
+.cs--wxd-feature-tile__title {
+  @include type-style('heading-02');
+  color: $text-primary;
+  margin-block-end: $spacing-04;
+}
+
+.cs--wxd-feature-tile__body {
+  @include type-style('body-01');
+  color: $text-secondary;
+  flex: 1;
+  margin-block-end: $spacing-05;
+}
+
+.cs--wxd-feature-tile__link {
+  @include type-style('body-01');
+  color: $link-primary;
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
+  text-decoration: none;
+  margin-block-end: $spacing-03;
+
+  &:last-child {
+    margin-block-end: 0;
+  }
+
+  &:hover {
+    color: $link-primary-hover;
+    text-decoration: underline;
+  }
+}
+
+// ─── Bottom panels ──────────────────────────────────────────────────────────
+
+.cs--wxd-panels {
+  padding-block-start: $spacing-05;
   padding-block-end: $spacing-07;
+  row-gap: $spacing-05;
 
-  /* stylelint-disable-next-line carbon/theme-use -- cs-brand color permitted in starter */
-  background-color: var(--cs-brand);
+  &--no-top-gap {
+    padding-block-start: 0;
+  }
 }
 
-.cs--welcome__feature-tile {
+.cs--wxd-panel {
   block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: $spacing-05;
+
+  &.cds--tile {
+    background-color: $layer-01;
+  }
+}
+
+.cs--wxd-panel--blue {
+  &.cds--tile {
+    /* stylelint-disable-next-line carbon/theme-use */
+    background-color: $blue-80;
+  }
+
+  .cs--wxd-panel__title,
+  .cs--wxd-panel__body,
+  .cs--wxd-panel__subtitle {
+    color: $white-0;
+  }
+
+  a {
+    color: $blue-30;
+    &:hover { color: $blue-20; }
+  }
+
+  .cs--wxd-panel__footer-link {
+    color: $blue-30;
+    &:hover { color: $blue-20; }
+  }
+}
+
+.cs--wxd-panel__title {
+  @include type-style('heading-02');
+  color: $text-primary;
+  margin-block-end: $spacing-05;
+}
+
+.cs--wxd-panel__count {
+  font-weight: 400;
+}
+
+.cs--wxd-panel__body {
+  @include type-style('body-01');
+  color: $text-secondary;
+  margin-block-end: $spacing-05;
+}
+
+.cs--wxd-panel__subtitle {
+  @include type-style('label-01');
+  color: $text-secondary;
+  font-weight: 600;
+  margin-block-end: $spacing-03;
+}
+
+.cs--wxd-panel__links {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 $spacing-05;
+  flex: 1;
+
+  li {
+    margin-block-end: $spacing-03;
+  }
+
+  a {
+    @include type-style('body-01');
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.cs--wxd-panel__footer-link {
+  @include type-style('body-01');
+  color: $link-primary;
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
+  text-decoration: none;
+  margin-block-start: auto;
+  padding-block-start: $spacing-05;
+  border-block-start: 1px solid $border-subtle-01;
+
+  &:hover {
+    color: $link-primary-hover;
+    text-decoration: underline;
+  }
+}
+
+.cs--wxd-panel--blue .cs--wxd-panel__footer-link {
+  /* stylelint-disable-next-line carbon/theme-use */
+  border-block-start-color: $blue-70;
+}
+
+.cs--wxd-panel__ext-icon {
+  font-size: 1rem;
+}
+
+// ─── Infrastructure grid ────────────────────────────────────────────────────
+
+.cs--wxd-infra-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-05;
+  flex: 1;
+  margin-block-end: $spacing-05;
+}
+
+.cs--wxd-infra-item {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-02;
+}
+
+.cs--wxd-infra-item__dot {
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+
+  &.cs--wxd-infra-item__dot--blue   { background-color: $blue-50;   }
+  &.cs--wxd-infra-item__dot--purple { background-color: $purple-50; }
+  &.cs--wxd-infra-item__dot--pink   { background-color: $magenta-50; }
+  &.cs--wxd-infra-item__dot--teal   { background-color: $teal-50;   }
+}
+
+.cs--wxd-infra-item__label {
+  @include type-style('label-01');
+  color: $text-secondary;
+}
+
+.cs--wxd-infra-item__value {
+  @include type-style('heading-05');
+  color: $text-primary;
+}
+
+// ─── Empty state ────────────────────────────────────────────────────────────
+
+.cs--wxd-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-block: $spacing-07;
+  gap: $spacing-03;
+}
+
+.cs--wxd-empty-state__icon {
+  color: $icon-disabled;
+  margin-block-end: $spacing-02;
+}
+
+.cs--wxd-empty-state__title {
+  @include type-style('heading-02');
+  color: $text-primary;
+}
+
+.cs--wxd-empty-state__body {
+  @include type-style('body-01');
+  color: $text-secondary;
+  max-inline-size: 20ch;
+}
+
+// ─── Ingestion job ──────────────────────────────────────────────────────────
+
+.cs--wxd-job {
+  flex: 1;
+  margin-block-end: $spacing-05;
+}
+
+.cs--wxd-job__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-03;
+  margin-block-end: $spacing-04;
+}
+
+.cs--wxd-job__name {
+  @include type-style('body-compact-01');
+  color: $text-primary;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.cs--wxd-job__meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: $spacing-05;
+  row-gap: $spacing-02;
+  margin: 0;
+
+  dt {
+    @include type-style('label-01');
+    color: $text-secondary;
+    white-space: nowrap;
+  }
+
+  dd {
+    @include type-style('label-01');
+    color: $text-primary;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

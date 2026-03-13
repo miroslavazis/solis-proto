@@ -13,7 +13,6 @@ import {
   HeaderMenuButton,
   HeaderName,
   HeaderNavigation,
-  HeaderSideNavItems,
   SideNav,
   SideNavItems,
   SkipToContent,
@@ -67,7 +66,7 @@ export const Nav = () => {
           aria-expanded={isSideNavExpanded}
         />
         <HeaderName as={RouterLink} to="/" prefix="IBM">
-          Solis
+          watsonx.data
         </HeaderName>
         {routesInHeader.length > 0 && (
           <HeaderNavigation aria-label="fed-at-ibm">
@@ -111,18 +110,10 @@ export const Nav = () => {
       <SideNav
         aria-label="Side navigation"
         expanded={isSideNavExpanded}
-        isPersistent={false}
+        isPersistent={true}
+        isRail={true}
       >
         <SideNavItems>
-          {routesInHeader.length > 0 && (
-            <HeaderSideNavItems hasDivider>
-              <NavHeaderItems
-                routesInHeader={routesInHeader}
-                currentPath={location.pathname}
-              />
-            </HeaderSideNavItems>
-          )}
-
           <NavSideItems
             routesInSideNav={routesInSideNav}
             currentPath={location.pathname}

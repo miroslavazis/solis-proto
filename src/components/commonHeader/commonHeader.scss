@@ -62,3 +62,13 @@
   block-size: calc(4 * #{$spacing-09});
   filter: var(--cs-logo-filter);
 }
+
+// Side nav bottom group — pushed to the bottom of the nav panel
+.cs--sidenav-bottom {
+  margin-block-start: auto;
+}
+
+// Vertical rule separating the icon rail from page content
+.cds--side-nav {
+  border-inline-end: 1px solid $border-subtle-01;
+}

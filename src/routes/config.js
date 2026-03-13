@@ -4,7 +4,21 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { MagicWand, LogoGithub } from '@carbon/icons-react';
+import {
+  Home,
+  Network_4,
+  TableSplit,
+  Sql,
+  RecentlyViewed,
+  UserAccess,
+  Finance,
+  Settings,
+  Information,
+  DocumentBlank,
+  Api,
+  Idea,
+  Help,
+} from '@carbon/icons-react';
 import Dashboard from '../pages/dashboard/Dashboard';
 import NotFound from '../pages/not-found/NotFound';
 import Placeholder from '../pages/placeholder/Placeholder';
@@ -100,43 +114,128 @@ export const routes = [
       label: 'Sub-link 3',
     },
   },
+  // ── watsonx.data side nav ────────────────────────────────────────────────
   {
+    path: '/',
     carbon: {
-      virtualPath: '/getting-started',
       inSideNav: true,
-      label: 'Getting Started',
-      icon: MagicWand,
-      href: `https://github.com/carbon-design-system/carbon-react-router-starter?tab=readme-ov-file#get-started`,
+      label: 'Home',
+      icon: Home,
     },
   },
   {
     carbon: {
-      virtualPath: '/getting-started/how',
-      label: 'How does this work',
-      href: `https://github.com/carbon-design-system/carbon-react-router-starter?tab=readme-ov-file#how-does-this-work`,
-    },
-  },
-  {
-    carbon: {
-      virtualPath: '/getting-started/up-to-date',
-      label: 'Keeping this up to date',
-      href: `https://github.com/carbon-design-system/carbon-react-router-starter?tab=readme-ov-file#keeping-this-up-to-date`,
-    },
-  },
-  {
-    carbon: {
-      virtualPath: '/getting-started/report',
-      label: 'Report problems',
-      href: `https://github.com/carbon-design-system/carbon-react-router-starter?tab=readme-ov-file#report-problems`,
-    },
-  },
-  {
-    carbon: {
-      virtualPath: '/github',
+      virtualPath: '/wxd-infra',
       inSideNav: true,
-      label: 'GitHub',
-      icon: LogoGithub,
-      href: `https://github.com/carbon-design-system/carbon-react-router-starter`,
+      label: 'Infrastructure manager',
+      icon: Network_4,
+      href: '#',
+      separator: true,
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-data',
+      inSideNav: true,
+      label: 'Data manager',
+      icon: TableSplit,
+      href: '#',
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-query',
+      inSideNav: true,
+      label: 'Query workspace',
+      icon: Sql,
+      href: '#',
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-history',
+      inSideNav: true,
+      label: 'Query history',
+      icon: RecentlyViewed,
+      href: '#',
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-access',
+      inSideNav: true,
+      label: 'Access control',
+      icon: UserAccess,
+      href: '#',
+      separator: true,
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-billing',
+      inSideNav: true,
+      label: 'Billing and usage',
+      icon: Finance,
+      href: '#',
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-config',
+      inSideNav: true,
+      label: 'Configurations',
+      icon: Settings,
+      href: '#',
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-instance',
+      inSideNav: true,
+      label: 'Instance details',
+      icon: Information,
+      href: '#',
+      sideNavBottom: true,
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-docs',
+      inSideNav: true,
+      label: 'Documentation',
+      icon: DocumentBlank,
+      href: '#',
+      sideNavBottom: true,
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-api',
+      inSideNav: true,
+      label: 'API docs',
+      icon: Api,
+      href: '#',
+      sideNavBottom: true,
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-requests',
+      inSideNav: true,
+      label: 'Requests',
+      icon: Idea,
+      href: '#',
+      sideNavBottom: true,
+    },
+  },
+  {
+    carbon: {
+      virtualPath: '/wxd-support',
+      inSideNav: true,
+      label: 'Support',
+      icon: Help,
+      href: '#',
+      sideNavBottom: true,
     },
   },
 
