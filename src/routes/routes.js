@@ -4,11 +4,6 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { getPost, getComments } from '../service/postHandlers.js';
-import {
-  getExternalPost,
-  getExternalComments,
-} from '../service/externalHandlers.js';
 import { chat } from '../service/chatHandlers.js';
 import { getData } from '../service/dataHandlers.js';
 import defaultAlmHandlers from '../service/almHandlers.js';
@@ -20,26 +15,15 @@ import defaultAlmHandlers from '../service/almHandlers.js';
  * and allows swapping out route handlers for mocks if needed.
  * @param app - Express app instance OR msw router in case of unit testing
  * @param handlers - Route handlers (can be mocked for testing)
- * @param externalHandlers - External API mock handlers (can be mocked for testing)
  */
 export const getRoutes = (
   app,
-  handlers = { getPost, getComments },
-  externalHandlers = { getExternalPost, getExternalComments },
   chatHandlers = { chat },
   dataVizHandlers = { getData },
   almHandlers = defaultAlmHandlers,
 ) => {
-  // Client-facing API routes (these call the external routes below)
-  app.get('/api/post/:id', handlers.getPost);
-  app.get('/api/comments', handlers.getComments);
-
   // Chat route — classifies intent and returns a Claude-generated response
   app.post('/api/chat', chatHandlers.chat);
-
-  // Mock "external" API routes (simulate external services)
-  app.get('/api/external/post/:id', externalHandlers.getExternalPost);
-  app.get('/api/external/comments', externalHandlers.getExternalComments);
 
   // Data visualization service — fetches structured datasets with auto-detected vizType
   app.get('/api/data/:datasetId', dataVizHandlers.getData);
