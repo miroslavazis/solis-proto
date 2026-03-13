@@ -33,3 +33,6 @@ dist-ssr
 # Environment variables (contains secrets — never commit)
 .env
 .env.*
+
+# Claude Code local settings (machine-specific, not project source)
+.claude/settings.local.json
