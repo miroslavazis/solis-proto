@@ -1,0 +1,54 @@
+{
+  "title": "Work Order Analysis",
+  "infoDescription": "Summary of work order health across all sites",
+  "metrics": {
+    "ariaLabel": "Work order metrics",
+    "items": [
+      {
+        "label": "Open work orders",
+        "icon": "WarningAlt",
+        "iconColor": "warning",
+        "value": 12,
+        "totalLabel": "Total",
+        "total": 34
+      },
+      {
+        "label": "Overdue",
+        "icon": "CriticalSeverity",
+        "iconColor": "error",
+        "value": 3,
+        "totalLabel": "Total",
+        "total": 34
+      }
+    ]
+  },
+  "list": {
+    "label": "Key findings",
+    "ariaLabel": "Key findings",
+    "viewAllText": "View all findings",
+    "total": 5,
+    "items": [
+      {
+        "id": "f-1",
+        "type": "action",
+        "title": "Drill & ream cell TC-01 overdue by 4 days",
+        "impact": "High",
+        "description": "Spindle runout verification was scheduled for 2026-03-07 and has not been completed."
+      },
+      {
+        "id": "f-2",
+        "type": "action",
+        "title": "3 work orders awaiting parts",
+        "impact": "Medium",
+        "description": "Parts WO-2241, WO-2308, and WO-2419 are blocked pending inventory replenishment."
+      },
+      {
+        "id": "f-3",
+        "type": "action",
+        "title": "Boulder site has highest open rate",
+        "impact": "Medium",
+        "description": "7 of 12 open work orders are assigned to the Boulder assembly facility."
+      }
+    ]
+  }
+}

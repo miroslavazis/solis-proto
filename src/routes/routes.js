@@ -10,6 +10,7 @@ import {
   getExternalComments,
 } from '../service/externalHandlers.js';
 import { chat } from '../service/chatHandlers.js';
+import { getData } from '../service/dataHandlers.js';
 import defaultAlmHandlers from '../service/almHandlers.js';
 
 /**
@@ -26,6 +27,7 @@ export const getRoutes = (
   handlers = { getPost, getComments },
   externalHandlers = { getExternalPost, getExternalComments },
   chatHandlers = { chat },
+  dataVizHandlers = { getData },
   almHandlers = defaultAlmHandlers,
 ) => {
   // Client-facing API routes (these call the external routes below)
@@ -38,6 +40,9 @@ export const getRoutes = (
   // Mock "external" API routes (simulate external services)
   app.get('/api/external/post/:id', externalHandlers.getExternalPost);
   app.get('/api/external/comments', externalHandlers.getExternalComments);
+
+  // Data visualization service — fetches structured datasets with auto-detected vizType
+  app.get('/api/data/:datasetId', dataVizHandlers.getData);
 
   // ALM fake database routes
   app.get('/api/alm/locations', almHandlers.getLocations);

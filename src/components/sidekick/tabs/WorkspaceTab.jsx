@@ -6,18 +6,36 @@
  */
 
 /**
- * Workspace tab types, each corresponding to a user intent mode.
+ * Workspace tab types, each corresponding to a user intent mode:
  *
- * Monitor  — observe entities, signals, and conditions against norms
- * Analyze  — explore data to understand what is happening and why
- * Compose  — assemble and refine structured output (forms, plans, reports)
- * Operate  — move work through intake, execution, and resolution
+ * Monitor  — priority rows of data widgets, identical structure to Overview
+ * Analyze  — full-width primary widget + supporting widgets below
+ * Compose  — canvas with block palette (left) and properties panel (right)
+ * Operate  — KPI stat cards row + paginated work-orders table
  */
 
-export const WorkspaceTab = ({ type, label }) => (
-  <div className="cs--workspace-tab" data-type={type}>
-    <p className="cs--workspace-tab__placeholder">
-      {label} workspace
-    </p>
-  </div>
-);
+import { MonitorWorkspace } from './workspace/MonitorWorkspace';
+import { AnalyzeWorkspace } from './workspace/AnalyzeWorkspace';
+import { ComposeWorkspace } from './workspace/ComposeWorkspace';
+import { OperateWorkspace } from './workspace/OperateWorkspace';
+
+const WORKSPACE_MAP = {
+  Monitor: MonitorWorkspace,
+  Analyze: AnalyzeWorkspace,
+  Compose: ComposeWorkspace,
+  Operate: OperateWorkspace,
+};
+
+export const WorkspaceTab = ({ type, label }) => {
+  const Workspace = WORKSPACE_MAP[type];
+
+  if (!Workspace) {
+    return (
+      <div className="cs--workspace-tab">
+        <p className="cs--workspace-tab__placeholder">Unknown workspace type: {type}</p>
+      </div>
+    );
+  }
+
+  return <Workspace label={label} />;
+};

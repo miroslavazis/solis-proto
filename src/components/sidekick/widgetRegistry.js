@@ -6,11 +6,13 @@
  */
 
 import { AnalyzeWidget } from './widgets/AnalyzeWidget';
+import { DataVizWidget } from './widgets/DataVizWidget';
 import { DataWidget } from './widgets/DataWidget';
 import { TeaserWidget } from './widgets/TeaserWidget';
 import { WelcomeWidget } from './widgets/WelcomeWidget';
 import analyzeConfig from './config/widgets/analyze.json';
 import dataIntegrationConfig from './config/widgets/data-integration.json';
+import dataVizConfig from './config/widgets/data-viz.json';
 import optimizationConfig from './config/widgets/optimization.json';
 import resilienceConfig from './config/widgets/resilience.json';
 import vulnerabilitiesConfig from './config/widgets/vulnerabilities.json';
@@ -23,11 +25,12 @@ import welcomeConfig from './config/widgets/welcome.json';
  * renders all registered widgets on every page.
  */
 const BASE_REGISTRY = {
-  analyze:           { component: AnalyzeWidget, priority: analyzeConfig.priority },
-  resilience:        { component: DataWidget,   config: resilienceConfig,        priority: resilienceConfig.priority },
-  vulnerabilities:   { component: DataWidget,   config: vulnerabilitiesConfig,   priority: vulnerabilitiesConfig.priority },
-  optimization:      { component: TeaserWidget, config: optimizationConfig,      priority: optimizationConfig.priority },
-  'data-integration':{ component: TeaserWidget, config: dataIntegrationConfig,   priority: dataIntegrationConfig.priority },
+  analyze:           { component: AnalyzeWidget,  priority: analyzeConfig.priority,       hideWhenMaximized: true },
+  resilience:        { component: DataWidget,      config: resilienceConfig,               priority: resilienceConfig.priority },
+  vulnerabilities:   { component: DataWidget,      config: vulnerabilitiesConfig,          priority: vulnerabilitiesConfig.priority },
+  'data-viz':        { component: DataVizWidget,   config: dataVizConfig,                  priority: dataVizConfig.priority },
+  optimization:      { component: TeaserWidget,    config: optimizationConfig,             priority: optimizationConfig.priority },
+  'data-integration':{ component: TeaserWidget,    config: dataIntegrationConfig,          priority: dataIntegrationConfig.priority },
 };
 
 const priority1Count = Object.values(BASE_REGISTRY).filter(

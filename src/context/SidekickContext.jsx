@@ -7,6 +7,7 @@
 
 import { createContext, useContext, useState } from 'react';
 import { INITIAL_MESSAGES } from '../components/sidekick/mockData';
+import { sendChatMessage } from '../api/chat';
 
 /**
  * Shared context for the Sidekick panel.
@@ -50,6 +51,44 @@ export const SidekickProvider = ({ children }) => {
     setIsMaximized(true);
   };
 
+  const sendMessage = async (text) => {
+    const userMessage = {
+      id: Date.now(),
+      role: 'user',
+      content: text,
+      timestamp: new Date().toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }),
+    };
+    setMessages((prev) => [...prev, userMessage]);
+    setIsLoading(true);
+    try {
+      const { intent, message: assistantMessage } = await sendChatMessage(text);
+      setUserIntent(intent);
+      if (intent.verb) {
+        addWorkspaceTab(intent);
+      }
+      setMessages((prev) => [
+        ...prev,
+        {
+          ...assistantMessage,
+          id: Date.now() + 1,
+          timestamp: new Date().toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }),
+        },
+      ]);
+    } catch (error) {
+      console.error('Chat request failed:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const removeWorkspaceTab = (id) => {
     const removedIdx = workspaceTabs.findIndex((t) => t.id === id) + 1;
     setWorkspaceTabs((prev) => prev.filter((t) => t.id !== id));
@@ -76,6 +115,7 @@ export const SidekickProvider = ({ children }) => {
         setActiveWorkspaceIndex,
         addWorkspaceTab,
         removeWorkspaceTab,
+        sendMessage,
       }}
     >
       {children}
