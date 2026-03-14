@@ -5,16 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {
-  TabList,
-  Tab,
-  OverflowMenu,
-  OverflowMenuItem,
-  Button,
-} from '@carbon/react';
-import { Close, Maximize, Minimize } from '@carbon/icons-react';
+import { TabList, Tab, Button } from '@carbon/react';
+import { Close, Maximize, Minimize, RecentlyViewed, Settings } from '@carbon/icons-react';
 
-export const SidekickHeader = ({ onClose, onMaximize, isMaximized }) => (
+export const SidekickHeader = ({ onClose, onMaximize, isMaximized, onToggleSessions, sessionsOpen }) => (
   <div className="cs--sidekick-header">
     <TabList aria-label="Sidekick panel navigation">
       <Tab>Overview</Tab>
@@ -22,25 +16,27 @@ export const SidekickHeader = ({ onClose, onMaximize, isMaximized }) => (
     </TabList>
 
     <div className="cs--sidekick-header__actions">
-      <OverflowMenu
-        aria-label="Sidekick options"
-        flipped
+      <Button
+        kind="ghost"
         size="sm"
-        align="bottom-end"
-      >
-        <OverflowMenuItem
-          itemText="Open in full view"
-          onClick={() => console.log('full view')}
-        />
-        <OverflowMenuItem
-          itemText="Send feedback"
-          onClick={() => console.log('feedback')}
-        />
-        <OverflowMenuItem
-          itemText="Settings"
-          onClick={() => console.log('settings')}
-        />
-      </OverflowMenu>
+        hasIconOnly
+        renderIcon={RecentlyViewed}
+        iconDescription="View sessions"
+        onClick={onToggleSessions}
+        tooltipPosition="bottom"
+        tooltipAlignment="center"
+        className={sessionsOpen ? 'cs--sidekick-btn--active' : undefined}
+      />
+      <Button
+        kind="ghost"
+        size="sm"
+        hasIconOnly
+        renderIcon={Settings}
+        iconDescription="Settings"
+        onClick={() => console.log('settings')}
+        tooltipPosition="bottom"
+        tooltipAlignment="center"
+      />
 
       <Button
         kind="ghost"

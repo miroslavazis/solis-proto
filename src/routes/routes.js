@@ -7,6 +7,7 @@
 import { chat } from '../service/chatHandlers.js';
 import { getData } from '../service/dataHandlers.js';
 import defaultAlmHandlers from '../service/almHandlers.js';
+import defaultSidekickSessionHandlers from '../service/sidekickSessionHandlers.js';
 
 /**
  * Registers all API routes on the given Express app instance.
@@ -21,6 +22,7 @@ export const getRoutes = (
   chatHandlers = { chat },
   dataVizHandlers = { getData },
   almHandlers = defaultAlmHandlers,
+  sidekickSessionHandlers = defaultSidekickSessionHandlers,
 ) => {
   // Chat route — classifies intent and returns a Claude-generated response
   app.post('/api/chat', chatHandlers.chat);
@@ -39,4 +41,12 @@ export const getRoutes = (
   app.get('/api/alm/inventory', almHandlers.getInventory);
   app.get('/api/alm/work-orders', almHandlers.getWorkOrders);
   app.get('/api/alm/work-orders/:id', almHandlers.getWorkOrder);
+
+  // Sidekick session history routes
+  app.get('/api/sessions', sidekickSessionHandlers.getSessions);
+  app.get('/api/sessions/:id', sidekickSessionHandlers.getSessionById);
+  app.post('/api/sessions', sidekickSessionHandlers.createSessionHandler);
+  app.put('/api/sessions/:id', sidekickSessionHandlers.updateSessionHandler);
+  app.patch('/api/sessions/:id/title', sidekickSessionHandlers.refreshTitleHandler);
+  app.delete('/api/sessions/:id', sidekickSessionHandlers.deleteSessionHandler);
 };

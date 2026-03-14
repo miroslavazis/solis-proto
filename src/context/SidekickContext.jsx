@@ -8,6 +8,11 @@
 import { createContext, useContext, useState } from 'react';
 import { INITIAL_MESSAGES } from '../components/sidekick/mockData';
 import { sendChatMessage } from '../api/chat';
+import {
+  createSession,
+  updateSession,
+  refreshSessionTitle,
+} from '../api/sidekickSessions';
 
 /**
  * Shared context for the Sidekick panel.
@@ -29,6 +34,7 @@ import { sendChatMessage } from '../api/chat';
 const SidekickContext = createContext(null);
 
 export const SidekickProvider = ({ children }) => {
+  const [sessionId, setSessionId] = useState(null);
   const [userIntent, setUserIntent] = useState(null);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [isLoading, setIsLoading] = useState(false);
@@ -37,11 +43,12 @@ export const SidekickProvider = ({ children }) => {
   // 0 = Overview, 1..n = workspace tabs
   const [activeWorkspaceIndex, setActiveWorkspaceIndex] = useState(0);
 
+  // Returns the new tab so callers can use it synchronously before React
+  // commits the state update (avoids stale-closure reads in sendMessage).
   const addWorkspaceTab = (intent) => {
-    if (!intent?.verb) return;
-    const id = Date.now();
+    if (!intent?.verb) return null;
     const newTab = {
-      id,
+      id: Date.now(),
       type: intent.verb,
       label: intent.intent || intent.verb,
     };
@@ -49,39 +56,54 @@ export const SidekickProvider = ({ children }) => {
     // New tab index = current length + 1 (Overview occupies index 0)
     setActiveWorkspaceIndex(workspaceTabs.length + 1);
     setIsMaximized(true);
+    return newTab;
   };
 
   const sendMessage = async (text) => {
-    const userMessage = {
-      id: Date.now(),
-      role: 'user',
-      content: text,
-      timestamp: new Date().toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }),
-    };
+    const timestamp = new Date().toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    const userMessage = { id: Date.now(), role: 'user', content: text, timestamp };
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
     try {
       const { intent, message: assistantMessage } = await sendChatMessage(text);
       setUserIntent(intent);
+
+      // Build the tabs array for persistence before React commits the state
+      // update — addWorkspaceTab returns the new tab synchronously.
+      let currentTabs = workspaceTabs;
       if (intent.verb) {
-        addWorkspaceTab(intent);
+        const newTab = addWorkspaceTab(intent);
+        if (newTab) currentTabs = [...workspaceTabs, newTab];
       }
-      setMessages((prev) => [
-        ...prev,
-        {
-          ...assistantMessage,
-          id: Date.now() + 1,
-          timestamp: new Date().toLocaleTimeString('en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-          }),
-        },
-      ]);
+
+      const fullAssistantMessage = {
+        ...assistantMessage,
+        id: Date.now() + 1,
+        timestamp: new Date().toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }),
+      };
+      setMessages((prev) => [...prev, fullAssistantMessage]);
+
+      // Session persistence — capture the full updated messages inline to
+      // avoid a stale-closure read of the `messages` state variable.
+      const updatedMessages = [...messages, userMessage, fullAssistantMessage];
+
+      let activeSessionId = sessionId;
+      if (!activeSessionId) {
+        const session = await createSession({ messages: updatedMessages, tabs: currentTabs });
+        activeSessionId = session.id;
+        setSessionId(activeSessionId);
+      } else {
+        await updateSession(activeSessionId, { messages: updatedMessages, tabs: currentTabs });
+      }
+      refreshSessionTitle(activeSessionId, updatedMessages).catch(console.error);
     } catch (error) {
       console.error('Chat request failed:', error);
     } finally {
@@ -102,6 +124,8 @@ export const SidekickProvider = ({ children }) => {
   return (
     <SidekickContext.Provider
       value={{
+        sessionId,
+        setSessionId,
         userIntent,
         setUserIntent,
         messages,
@@ -111,6 +135,7 @@ export const SidekickProvider = ({ children }) => {
         isMaximized,
         setIsMaximized,
         workspaceTabs,
+        setWorkspaceTabs,
         activeWorkspaceIndex,
         setActiveWorkspaceIndex,
         addWorkspaceTab,
