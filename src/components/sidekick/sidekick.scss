@@ -640,37 +640,425 @@
   overflow: hidden;
 }
 
-.cs--compose-floating-palette {
-  position: absolute;
-  inset-block-start: $spacing-04;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  display: flex;
-  gap: $spacing-01;
-  background-color: $layer;
-  border: 1px solid $border-subtle-01;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
-  padding: $spacing-02;
-  border-radius: 4px;
-}
-
 .cs--compose-canvas {
   position: absolute;
   inset: 0;
-  overflow: auto;
+  overflow: hidden;
   background-color: $background;
   background-image: radial-gradient(circle, $border-subtle-01 1px, transparent 1px);
   background-size: 1.5rem 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  cursor: grab;
+  user-select: none;
+
+  &--connecting {
+    cursor: crosshair;
+  }
+
+  &:active:not(&--connecting) {
+    cursor: grabbing;
+  }
 }
 
 .cs--compose-canvas__empty {
   @include type-style('body-compact-01');
 
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
   color: $text-placeholder;
+  pointer-events: none;
+}
+
+// World layer (pans with canvas)
+.cs--compose-world {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  block-size: 0;
+}
+
+// SVG edge overlay
+.cs--compose-svg-layer {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  block-size: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+// ─── Canvas nodes ─────────────────────────────────────────────────────────────
+
+.cs--compose-node {
+  position: absolute;
+  background-color: $layer;
+  border: 1px solid $border-subtle-01;
+  border-radius: $spacing-02;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+  cursor: move;
+  transition: box-shadow 80ms ease, border-color 80ms ease;
+
+  &--selected {
+    border-color: $interactive;
+    box-shadow: 0 0 0 2px $interactive, 0 2px 10px rgb(0 0 0 / 18%);
+  }
+
+  &:hover:not(&--selected) {
+    box-shadow: 0 2px 10px rgb(0 0 0 / 18%);
+  }
+}
+
+.cs--compose-node-strip {
+  block-size: 4px;
+  border-radius: $spacing-02 $spacing-02 0 0;
+}
+
+.cs--compose-node-body {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  padding: $spacing-03;
+}
+
+.cs--compose-node-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.cs--compose-node-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-inline-size: 0;
+}
+
+.cs--compose-node-label {
+  @include type-style('body-compact-01');
+
+  color: $text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs--compose-node-subtitle {
+  @include type-style('label-01');
+
+  color: $text-secondary;
+}
+
+// ─── Connection ports ─────────────────────────────────────────────────────────
+
+.cs--compose-port {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  border: 2px solid $border-subtle-01;
+  background-color: $layer;
+  cursor: crosshair;
+  pointer-events: all;
+  z-index: 1;
+  transition: border-color 100ms, box-shadow 100ms, background-color 100ms;
+
+  &--input {
+    inset-inline-start: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  &--output {
+    inset-inline-end: 0;
+    transform: translate(50%, -50%);
+  }
+
+  &:hover {
+    border-color: $interactive;
+    background-color: $interactive;
+    box-shadow: 0 0 0 4px rgb(15 98 254 / 20%);
+  }
+
+  // Input port pulses when in connect mode to invite a click
+  &--connectable {
+    border-color: $interactive;
+    animation: cs--port-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes cs--port-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(15 98 254 / 40%); }
+  50%       { box-shadow: 0 0 0 5px rgb(15 98 254 / 0%); }
+}
+
+// ─── Compose toolbar ──────────────────────────────────────────────────────────
+
+.cs--compose-toolbar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  block-size: 48px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-04;
+  padding-inline: $spacing-04;
+  background-color: $layer;
+  border-block-end: 1px solid $border-subtle-01;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: $spacing-03;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  &__center {
+    display: flex;
+    align-items: center;
+    gap: $spacing-01;
+    flex-shrink: 0;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: $spacing-03;
+    flex-shrink: 0;
+  }
+
+  &__title-btn {
+    display: flex;
+    align-items: center;
+    gap: $spacing-02;
+    background: none;
+    border: none;
+    border-radius: $spacing-02;
+    padding: $spacing-01 $spacing-02;
+    cursor: pointer;
+    color: $text-primary;
+    max-inline-size: 280px;
+
+    @include type-style('body-short-01');
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    svg {
+      flex-shrink: 0;
+      color: $text-secondary;
+    }
+
+    &:hover {
+      background-color: $layer-hover;
+    }
+  }
+
+  &__title-input {
+    @include type-style('body-short-01');
+
+    flex: 1;
+    max-inline-size: 280px;
+    background: none;
+    border: none;
+    border-block-end: 1px solid $interactive;
+    color: $text-primary;
+    padding: $spacing-01 $spacing-02;
+    outline: none;
+  }
+}
+
+// ─── Floating palette ─────────────────────────────────────────────────────────
+
+.cs--compose-palette {
+  position: absolute;
+  inset-block-start: calc(48px + #{$spacing-05});
+  inset-inline-start: $spacing-05;
+  inline-size: 220px;
+  max-block-size: calc(100% - 48px - #{$spacing-09});
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: $layer;
+  border: 1px solid $border-subtle-01;
+  border-radius: $spacing-02;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 22%);
+  z-index: 10;
+}
+
+.cs--compose-palette-header {
+  padding: $spacing-04 $spacing-04 $spacing-02;
+  flex-shrink: 0;
+}
+
+.cs--compose-palette-title {
+  @include type-style('heading-compact-01');
+
+  color: $text-primary;
+}
+
+.cs--compose-palette-search {
+  padding: 0 $spacing-04 $spacing-03;
+  flex-shrink: 0;
+}
+
+.cs--compose-palette-list {
+  overflow-y: auto;
+  flex: 1;
+  padding-block-end: $spacing-03;
+}
+
+.cs--compose-palette-category {
+  padding-block-end: $spacing-02;
+}
+
+.cs--compose-palette-cat-label {
+  @include type-style('label-01');
+
+  padding: $spacing-03 $spacing-04 $spacing-02;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cs--compose-palette-item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  padding: $spacing-02 $spacing-04;
+  cursor: grab;
+  transition: background-color 80ms;
+
+  &:hover {
+    background-color: $layer-hover;
+  }
+
+  &:active {
+    cursor: grabbing;
+    background-color: $layer-selected;
+  }
+}
+
+.cs--compose-palette-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cs--compose-palette-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-inline-size: 0;
+}
+
+.cs--compose-palette-item-label {
+  @include type-style('body-compact-01');
+
+  color: $text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs--compose-palette-item-subtitle {
+  @include type-style('label-01');
+
+  color: $text-secondary;
+}
+
+// ─── Floating properties panel ────────────────────────────────────────────────
+
+.cs--compose-props-panel {
+  position: absolute;
+  inset-block-start: calc(48px + #{$spacing-05});
+  inset-inline-end: $spacing-05;
+  inline-size: 248px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: $layer;
+  border: 1px solid $border-subtle-01;
+  border-radius: $spacing-02;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 22%);
+  z-index: 10;
+}
+
+.cs--compose-props-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-04 $spacing-03 $spacing-04 $spacing-04;
+  border-block-end: 1px solid $border-subtle-01;
+  flex-shrink: 0;
+}
+
+.cs--compose-props-title {
+  @include type-style('heading-compact-01');
+
+  color: $text-primary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs--compose-props-body {
+  padding: $spacing-04;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.cs--compose-props-field {
+  margin-block-start: $spacing-05;
+}
+
+.cs--compose-props-connections {
+  @include type-style('label-01');
+
+  color: $text-secondary;
+  margin-block-start: $spacing-05;
+}
+
+.cs--compose-props-actions {
+  padding: $spacing-03 $spacing-04;
+  border-block-start: 1px solid $border-subtle-01;
+  flex-shrink: 0;
+}
+
+// ─── Connect-mode hint ────────────────────────────────────────────────────────
+
+.cs--compose-connect-hint {
+  position: absolute;
+  inset-block-start: calc(48px + #{$spacing-05});
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 // ─── Operate workspace ────────────────────────────────────────────────────────
