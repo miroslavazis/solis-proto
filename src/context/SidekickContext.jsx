@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { INITIAL_MESSAGES } from '../components/sidekick/mockData';
 import { sendChatMessage } from '../api/chat';
 import {
@@ -25,7 +25,7 @@ import {
  *   }
  *
  * workspaceTabs shape:
- *   Array<{ id: number, type: 'Monitor'|'Analyze'|'Compose'|'Operate', label: string }>
+ *   Array<{ id: number, type: 'Monitor'|'Analyze'|'Compose'|'Operate', label: string, state?: object }>
  *
  * messages / isLoading are stored here so chat state persists when
  * switching between minimized and maximized views (which unmount/remount
@@ -111,6 +111,29 @@ export const SidekickProvider = ({ children }) => {
     }
   };
 
+  // Merges serializable workspace state into the matching tab entry.
+  const updateWorkspaceState = useCallback((tabId, state) => {
+    setWorkspaceTabs((prev) =>
+      prev.map((tab) => (tab.id === tabId ? { ...tab, state } : tab))
+    );
+  }, []);
+
+  // Keep a ref so the debounced save always reads the latest messages without
+  // needing messages in the dependency array (which would cause extra saves).
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+
+  // Auto-save when workspace state changes (canvas edits between messages).
+  useEffect(() => {
+    if (!sessionId) return;
+    const timer = setTimeout(() => {
+      updateSession(sessionId, { messages: messagesRef.current, tabs: workspaceTabs }).catch(
+        console.error
+      );
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [workspaceTabs, sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const removeWorkspaceTab = (id) => {
     const removedIdx = workspaceTabs.findIndex((t) => t.id === id) + 1;
     setWorkspaceTabs((prev) => prev.filter((t) => t.id !== id));
@@ -140,6 +163,7 @@ export const SidekickProvider = ({ children }) => {
         setActiveWorkspaceIndex,
         addWorkspaceTab,
         removeWorkspaceTab,
+        updateWorkspaceState,
         sendMessage,
       }}
     >

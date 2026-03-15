@@ -5,10 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useReducer, useRef, useState, useEffect } from 'react';
+import { useReducer, useRef, useState, useEffect, useCallback } from 'react';
 import { Button, Search, Tag, TextInput, TextArea, Toggle } from '@carbon/react';
 import { Close, TrashCan, Undo, Redo, Edit, PlayFilledAlt, ArrowLeft } from '@carbon/icons-react';
 import { CONNECTORS, POPULAR_CONNECTORS, CONNECTOR_CATEGORIES } from '../../config/connectors.js';
+import { useSidekick } from '../../../../context/SidekickContext';
 
 // ─── Workspace state cache (module-level, survives tab navigation) ────────────
 const workspaceStateCache = new Map();
@@ -606,16 +607,38 @@ function ComposeToolbar({ state, dispatch }) {
 // ─── ComposeWorkspace ─────────────────────────────────────────────────────────
 
 export const ComposeWorkspace = ({ tabId }) => {
+  const { workspaceTabs, updateWorkspaceState } = useSidekick();
+
+  // Fallback chain: module cache (fast within-session nav) → saved session
+  // state (cross-session restore) → blank initial state.
+  const savedTabState = workspaceTabs.find((t) => t.id === tabId)?.state;
+
   const [state, dispatch] = useReducer(
     reducer,
     undefined,
-    () => workspaceStateCache.get(tabId) ?? initialState
+    // Merge saved state on top of initialState so transient fields (past,
+    // future, connecting, etc.) always exist even when restoring a session
+    // that only serialised the persistent subset.
+    () => workspaceStateCache.get(tabId) ?? (savedTabState ? { ...initialState, ...savedTabState } : initialState)
   );
 
-  // Persist state to module-level cache whenever it changes
+  // Persist to module cache and debounce-sync serializable state to context
+  // (which is then included in session auto-saves).
   useEffect(() => {
-    if (tabId) workspaceStateCache.set(tabId, state);
-  }, [state, tabId]);
+    if (!tabId) return;
+    workspaceStateCache.set(tabId, state);
+
+    const timer = setTimeout(() => {
+      updateWorkspaceState(tabId, {
+        nodes:  state.nodes,
+        edges:  state.edges,
+        title:  state.title,
+        active: state.active,
+        pan:    state.pan,
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [state, tabId, updateWorkspaceState]);
   const [paletteFilter, setPaletteFilter] = useState('');
 
   const canvasRef    = useRef(null);

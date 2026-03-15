@@ -176,9 +176,9 @@ export const createSession = ({ messages, tabs }) => {
  * Replaces the messages and tabs of an existing session and updates
  * updated_at. The title is never changed after creation.
  *
- * TODO: The tabs array currently stores only metadata ({ id, type, label }).
- * Internal workspace canvas state (e.g. Compose nodes/edges) is not
- * persisted here — canvas content will be empty on session restore.
+ * Each tab object carries workspace-specific state under a `state` key
+ * (e.g. Compose nodes/edges/pan). This is serialized to JSON with the
+ * rest of the tabs array and fully restored on session load.
  *
  * @param {string} id
  * @param {{ messages: Array, tabs: Array }} param

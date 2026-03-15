@@ -43,7 +43,7 @@ const groupSessions = (sessions) => {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export const SessionsPanel = ({ onClose, hideHeader }) => {
-  const { sessionId, setSessionId, setMessages, setWorkspaceTabs } = useSidekick();
+  const { sessionId, setSessionId, setMessages, setWorkspaceTabs, setActiveWorkspaceIndex } = useSidekick();
 
   const [allSessions, setAllSessions] = useState([]);
   const [query, setQuery] = useState('');
@@ -68,6 +68,7 @@ export const SessionsPanel = ({ onClose, hideHeader }) => {
       setSessionId(session.id);
       setMessages(session.messages);
       setWorkspaceTabs(session.tabs);
+      setActiveWorkspaceIndex(0); // always land on Overview; avoids out-of-bounds crash when tab counts differ
       onClose?.();
     } catch (err) {
       console.error('Failed to restore session:', err);
