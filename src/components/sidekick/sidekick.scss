@@ -825,22 +825,20 @@
   pointer-events: none;
 }
 
-// World layer (pans with canvas)
+// World layer (pans with canvas) — must have canvas dimensions so the SVG child sizes correctly
 .cs--compose-world {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: 0;
-  block-size: 0;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
-// SVG edge overlay
+// SVG edge overlay — fills the world layer; overflow:visible lets edges extend beyond
 .cs--compose-svg-layer {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: 0;
-  block-size: 0;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
   overflow: visible;
   pointer-events: none;
 }
@@ -917,6 +915,47 @@
   color: $text-secondary;
 }
 
+// ─── Connector browser (expanded palette view) ────────────────────────────────
+
+// Auto-widen when browse header is present
+.cs--compose-palette:has(.cs--compose-palette-header--browse) {
+  inline-size: 260px;
+}
+
+// Browse header: back button + title + count tag inline
+.cs--compose-palette-header--browse {
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
+  padding-block: $spacing-02;
+  padding-inline: $spacing-03;
+
+  .cs--compose-palette-title {
+    flex: 1;
+  }
+}
+
+// "See all N connectors →" link
+.cs--compose-palette-see-all {
+  @include type-style('label-01');
+
+  display: block;
+  inline-size: 100%;
+  text-align: start;
+  background: none;
+  border: none;
+  border-block-start: 1px solid $border-subtle-01;
+  color: $link-primary;
+  padding: $spacing-02 $spacing-04;
+  margin-block-start: $spacing-02;
+  cursor: pointer;
+
+  &:hover {
+    color: $link-primary-hover;
+    text-decoration: underline;
+  }
+}
+
 // ─── Connection ports ─────────────────────────────────────────────────────────
 
 .cs--compose-port {
@@ -927,37 +966,52 @@
   border-radius: 50%;
   border: 2px solid $border-subtle-01;
   background-color: $layer;
-  cursor: crosshair;
   pointer-events: all;
-  z-index: 1;
-  transition: border-color 100ms, box-shadow 100ms, background-color 100ms;
+  z-index: 2;
+  transition: border-color 120ms, box-shadow 120ms, background-color 120ms, transform 120ms;
 
   &--input {
     inset-inline-start: 0;
     transform: translate(-50%, -50%);
+    cursor: default;
   }
 
   &--output {
     inset-inline-end: 0;
     transform: translate(50%, -50%);
+    cursor: crosshair;
+
+    &:hover {
+      border-color: $interactive;
+      background-color: $interactive;
+      box-shadow: 0 0 0 5px rgb(15 98 254 / 25%);
+    }
+
+    // Grow slightly while a connection drag is in progress on this same node
+    .cs--compose-canvas--connecting &:hover {
+      transform: translate(50%, -50%) scale(1.3);
+    }
   }
 
-  &:hover {
-    border-color: $interactive;
-    background-color: $interactive;
-    box-shadow: 0 0 0 4px rgb(15 98 254 / 20%);
-  }
-
-  // Input port pulses when in connect mode to invite a click
+  // Input port pulses during a connect drag to invite drop
   &--connectable {
     border-color: $interactive;
-    animation: cs--port-pulse 1.2s ease-in-out infinite;
+    background-color: $layer-selected;
+    animation: cs--port-pulse 1.1s ease-in-out infinite;
+    cursor: crosshair;
+
+    &:hover {
+      background-color: $interactive;
+      transform: translate(-50%, -50%) scale(1.4);
+      box-shadow: 0 0 0 6px rgb(15 98 254 / 30%);
+      animation: none;
+    }
   }
 }
 
 @keyframes cs--port-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(15 98 254 / 40%); }
-  50%       { box-shadow: 0 0 0 5px rgb(15 98 254 / 0%); }
+  0%, 100% { box-shadow: 0 0 0 0   rgb(15 98 254 / 50%); }
+  50%       { box-shadow: 0 0 0 7px rgb(15 98 254 / 0%);  }
 }
 
 // ─── Compose toolbar ──────────────────────────────────────────────────────────
