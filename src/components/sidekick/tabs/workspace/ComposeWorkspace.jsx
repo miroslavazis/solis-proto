@@ -7,37 +7,42 @@
 
 import { useReducer, useRef, useState, useEffect } from 'react';
 import { Button, Search, Tag, TextInput, TextArea, Toggle } from '@carbon/react';
-import { Close, TrashCan, Undo, Redo, Edit, PlayFilledAlt } from '@carbon/icons-react';
+import { Close, TrashCan, Undo, Redo, Edit, PlayFilledAlt, ArrowLeft } from '@carbon/icons-react';
+import { CONNECTORS, POPULAR_CONNECTORS, CONNECTOR_CATEGORIES } from '../../config/connectors.js';
+
+// ─── Workspace state cache (module-level, survives tab navigation) ────────────
+const workspaceStateCache = new Map();
 
 // ─── Palette data ─────────────────────────────────────────────────────────────
 
+// Non-connector palette items (Transforms + Code) — connectors come from catalog
 const PALETTE_ITEMS = [
-  // Connectors
-  { id: 'hubspot',    category: 'Connectors', label: 'HubSpot',         type: 'hubspot',    color: '#FF7A59', subtitle: 'CRM' },
-  { id: 'salesforce', category: 'Connectors', label: 'Salesforce',      type: 'salesforce', color: '#00A1E0', subtitle: 'CRM' },
-  { id: 'slack',      category: 'Connectors', label: 'Slack',           type: 'slack',      color: '#4A154B', subtitle: 'Messaging' },
-  { id: 'github',     category: 'Connectors', label: 'GitHub',          type: 'github',     color: '#24292E', subtitle: 'Source control' },
-  { id: 'jira',       category: 'Connectors', label: 'Jira',            type: 'jira',       color: '#0052CC', subtitle: 'Issue tracking' },
-  { id: 'postgres',   category: 'Connectors', label: 'PostgreSQL',      type: 'postgres',   color: '#336791', subtitle: 'Database' },
-  { id: 'rest',       category: 'Connectors', label: 'REST API',        type: 'rest',       color: '#6929C4', subtitle: 'HTTP endpoint' },
-  { id: 'webhook',    category: 'Connectors', label: 'Webhook',         type: 'webhook',    color: '#198038', subtitle: 'Event trigger' },
   // Transforms
-  { id: 'filter',     category: 'Transforms', label: 'Filter',          type: 'filter',     color: '#B28600', subtitle: 'Condition' },
-  { id: 'map',        category: 'Transforms', label: 'Map / Transform', type: 'map',        color: '#FF832B', subtitle: 'Field mapping' },
-  { id: 'switch',     category: 'Transforms', label: 'Switch',          type: 'switch',     color: '#DA1E28', subtitle: 'Branch logic' },
-  { id: 'merge',      category: 'Transforms', label: 'Merge',           type: 'merge',      color: '#0E6027', subtitle: 'Join streams' },
-  { id: 'delay',      category: 'Transforms', label: 'Delay',           type: 'delay',      color: '#8A3FFC', subtitle: 'Wait' },
-  { id: 'http',       category: 'Transforms', label: 'HTTP Request',    type: 'http',       color: '#003A6D', subtitle: 'Fetch data' },
+  { id: 'filter',  category: 'Transforms', label: 'Filter',          type: 'filter',  color: '#B28600', subtitle: 'Condition' },
+  { id: 'map',     category: 'Transforms', label: 'Map / Transform', type: 'map',     color: '#FF832B', subtitle: 'Field mapping' },
+  { id: 'switch',  category: 'Transforms', label: 'Switch',          type: 'switch',  color: '#DA1E28', subtitle: 'Branch logic' },
+  { id: 'merge',   category: 'Transforms', label: 'Merge',           type: 'merge',   color: '#0E6027', subtitle: 'Join streams' },
+  { id: 'delay',   category: 'Transforms', label: 'Delay',           type: 'delay',   color: '#8A3FFC', subtitle: 'Wait' },
+  { id: 'http',    category: 'Transforms', label: 'HTTP Request',    type: 'http',    color: '#003A6D', subtitle: 'Fetch data' },
   // Code
-  { id: 'code',       category: 'Code',       label: 'Custom Code',     type: 'code',       color: '#393939', subtitle: 'JavaScript' },
+  { id: 'code',    category: 'Code',       label: 'Custom Code',     type: 'code',    color: '#393939', subtitle: 'JavaScript' },
 ];
 
-const CATEGORIES = ['Connectors', 'Transforms', 'Code'];
+// Shared filter helper — used by both palette and connector browser
+function matchesFilter(item, query) {
+  const q = query.toLowerCase();
+  return (
+    item.label.toLowerCase().includes(q) ||
+    item.subtitle.toLowerCase().includes(q)
+  );
+}
+
+const TRANSFORM_CODE_CATEGORIES = ['Transforms', 'Code'];
 
 // ─── Node geometry ─────────────────────────────────────────────────────────────
 
 const NODE_WIDTH  = 192;
-const NODE_HEIGHT = 68;
+const NODE_HEIGHT = 57; // 4px strip + 51px body (padding $spacing-03 + 28px icon) + 2px border
 
 function getOutputCenter(node) {
   return { x: node.x + NODE_WIDTH, y: node.y + NODE_HEIGHT / 2 };
@@ -190,15 +195,110 @@ function reducer(state, { type, payload }) {
   }
 }
 
+// ─── PaletteItem (shared between default view and ConnectorBrowser) ───────────
+
+function PaletteItem({ item, dragPayloadRef }) {
+  // Normalise: catalog connectors use `category` as type; palette items already have `type`
+  const draggable_item = item.type ? item : { ...item, type: item.id, category: 'Connectors' };
+  return (
+    <div
+      className="cs--compose-palette-item"
+      draggable
+      onDragStart={e => {
+        dragPayloadRef.current = draggable_item;
+        e.dataTransfer.effectAllowed = 'copy';
+        e.dataTransfer.setData('text/plain', draggable_item.id);
+      }}
+      onDragEnd={() => { dragPayloadRef.current = null; }}
+    >
+      <div className="cs--compose-palette-item-icon" style={{ backgroundColor: item.color }}>
+        {item.label[0]}
+      </div>
+      <div className="cs--compose-palette-item-text">
+        <span className="cs--compose-palette-item-label">{item.label}</span>
+        <span className="cs--compose-palette-item-subtitle">{item.subtitle}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── ConnectorBrowser (full catalog, expanded palette view) ───────────────────
+
+function ConnectorBrowser({ dragPayloadRef, onBack, filter, onFilterChange }) {
+  const filtered = filter
+    ? CONNECTORS.filter(c => matchesFilter(c, filter))
+    : CONNECTORS;
+
+  return (
+    <>
+      <div className="cs--compose-palette-header cs--compose-palette-header--browse">
+        <Button
+          kind="ghost" size="sm"
+          hasIconOnly renderIcon={ArrowLeft}
+          iconDescription="Back to palette"
+          onClick={onBack}
+        />
+        <p className="cs--compose-palette-title">All Connectors</p>
+        <Tag type="gray" size="sm">{filtered.length}</Tag>
+      </div>
+
+      <div className="cs--compose-palette-search">
+        <Search
+          size="sm"
+          placeholder="Search connectors..."
+          value={filter}
+          labelText="Search connectors"
+          closeButtonLabelText="Clear"
+          onChange={e => onFilterChange(e.target.value)}
+        />
+      </div>
+
+      <div className="cs--compose-palette-list">
+        {CONNECTOR_CATEGORIES.map(cat => {
+          const items = filtered.filter(c => c.category === cat);
+          if (!items.length) return null;
+          return (
+            <div key={cat} className="cs--compose-palette-category">
+              <p className="cs--compose-palette-cat-label">{cat}</p>
+              {items.map(item => (
+                <PaletteItem key={item.id} item={item} dragPayloadRef={dragPayloadRef} />
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 // ─── PalettePanel ─────────────────────────────────────────────────────────────
 
 function PalettePanel({ filter, onFilterChange, dragPayloadRef }) {
-  const filtered = filter
-    ? PALETTE_ITEMS.filter(
-        item =>
-          item.label.toLowerCase().includes(filter.toLowerCase()) ||
-          item.subtitle.toLowerCase().includes(filter.toLowerCase())
-      )
+  const [showBrowse, setShowBrowse] = useState(false);
+  const isSearching = filter.length > 0;
+
+  // While browsing and user starts typing, searching takes over (no separate browse toggle needed)
+  const browseActive = showBrowse && !isSearching;
+
+  if (browseActive) {
+    return (
+      <ConnectorBrowser
+        dragPayloadRef={dragPayloadRef}
+        onBack={() => setShowBrowse(false)}
+        filter={filter}
+        onFilterChange={onFilterChange}
+      />
+    );
+  }
+
+  // When searching: search full connector catalog + transforms/code
+  // When not searching: show popular connectors + all transforms/code
+  const connectorItems = isSearching
+    ? CONNECTORS.filter(c => matchesFilter(c, filter))
+    : POPULAR_CONNECTORS;
+
+  const transformCodeItems = isSearching
+    ? PALETTE_ITEMS.filter(i => matchesFilter(i, filter))
     : PALETTE_ITEMS;
 
   return (
@@ -219,35 +319,33 @@ function PalettePanel({ filter, onFilterChange, dragPayloadRef }) {
       </div>
 
       <div className="cs--compose-palette-list">
-        {CATEGORIES.map(cat => {
-          const items = filtered.filter(i => i.category === cat);
+        {/* Connectors section */}
+        {connectorItems.length > 0 && (
+          <div className="cs--compose-palette-category">
+            <p className="cs--compose-palette-cat-label">Connectors</p>
+            {connectorItems.map(item => (
+              <PaletteItem key={item.id} item={item} dragPayloadRef={dragPayloadRef} />
+            ))}
+            {!isSearching && (
+              <button
+                className="cs--compose-palette-see-all"
+                onClick={() => setShowBrowse(true)}
+              >
+                See all {CONNECTORS.length} connectors →
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Transforms + Code sections */}
+        {TRANSFORM_CODE_CATEGORIES.map(cat => {
+          const items = transformCodeItems.filter(i => i.category === cat);
           if (!items.length) return null;
           return (
             <div key={cat} className="cs--compose-palette-category">
               <p className="cs--compose-palette-cat-label">{cat}</p>
               {items.map(item => (
-                <div
-                  key={item.id}
-                  className="cs--compose-palette-item"
-                  draggable
-                  onDragStart={e => {
-                    dragPayloadRef.current = item;
-                    e.dataTransfer.effectAllowed = 'copy';
-                    e.dataTransfer.setData('text/plain', item.id);
-                  }}
-                  onDragEnd={() => { dragPayloadRef.current = null; }}
-                >
-                  <div
-                    className="cs--compose-palette-item-icon"
-                    style={{ backgroundColor: item.color }}
-                  >
-                    {item.label[0]}
-                  </div>
-                  <div className="cs--compose-palette-item-text">
-                    <span className="cs--compose-palette-item-label">{item.label}</span>
-                    <span className="cs--compose-palette-item-subtitle">{item.subtitle}</span>
-                  </div>
-                </div>
+                <PaletteItem key={item.id} item={item} dragPayloadRef={dragPayloadRef} />
               ))}
             </div>
           );
@@ -259,9 +357,9 @@ function PalettePanel({ filter, onFilterChange, dragPayloadRef }) {
 
 // ─── CanvasNode ───────────────────────────────────────────────────────────────
 
-function CanvasNode({ node, isSelected, isConnecting, dispatch, nodeDragRef }) {
+function CanvasNode({ node, isSelected, isConnecting, dispatch, nodeDragRef, canvasRef }) {
   const handlePointerDown = e => {
-    if (e.target.dataset.port) return; // let port handle it
+    if (e.target.dataset.port) return; // ports handle their own pointerdown
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     dispatch({ type: 'SELECT_NODE', payload: { id: node.id } });
@@ -290,15 +388,14 @@ function CanvasNode({ node, isSelected, isConnecting, dispatch, nodeDragRef }) {
 
   const handlePointerUp = () => { nodeDragRef.current = null; };
 
-  const handleOutputClick = e => {
+  // Output port: pointer-down starts a drag-to-connect gesture.
+  // Transfer capture to the canvas so all subsequent pointermove/pointerup
+  // route through handleCanvasPointerMove/Up for live edge tracking.
+  const handleOutputPointerDown = e => {
     e.stopPropagation();
+    e.currentTarget.releasePointerCapture(e.pointerId);
+    canvasRef.current?.setPointerCapture(e.pointerId);
     dispatch({ type: 'START_CONNECT', payload: { fromNodeId: node.id } });
-  };
-
-  const handleInputClick = e => {
-    e.stopPropagation();
-    if (!isConnecting) return;
-    dispatch({ type: 'FINISH_CONNECT', payload: { toNodeId: node.id } });
   };
 
   const handleBodyClick = e => {
@@ -314,6 +411,7 @@ function CanvasNode({ node, isSelected, isConnecting, dispatch, nodeDragRef }) {
     <div
       className={`cs--compose-node${isSelected ? ' cs--compose-node--selected' : ''}`}
       style={{ left: node.x, top: node.y, width: NODE_WIDTH }}
+      data-node-id={node.id}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -330,20 +428,19 @@ function CanvasNode({ node, isSelected, isConnecting, dispatch, nodeDragRef }) {
         </div>
       </div>
 
-      {/* Input port (left) */}
+      {/* Input port (left) — target during drag-to-connect */}
       <div
         className={`cs--compose-port cs--compose-port--input${isConnecting ? ' cs--compose-port--connectable' : ''}`}
         data-port="input"
-        onClick={handleInputClick}
-        title="Connect here"
+        title="Drop connection here"
       />
 
-      {/* Output port (right) */}
+      {/* Output port (right) — drag to start a connection */}
       <div
         className="cs--compose-port cs--compose-port--output"
         data-port="output"
-        onClick={handleOutputClick}
-        title="Draw connection"
+        onPointerDown={handleOutputPointerDown}
+        title="Drag to connect"
       />
     </div>
   );
@@ -508,8 +605,17 @@ function ComposeToolbar({ state, dispatch }) {
 
 // ─── ComposeWorkspace ─────────────────────────────────────────────────────────
 
-export const ComposeWorkspace = () => {
-  const [state, dispatch] = useReducer(reducer, initialState);
+export const ComposeWorkspace = ({ tabId }) => {
+  const [state, dispatch] = useReducer(
+    reducer,
+    undefined,
+    () => workspaceStateCache.get(tabId) ?? initialState
+  );
+
+  // Persist state to module-level cache whenever it changes
+  useEffect(() => {
+    if (tabId) workspaceStateCache.set(tabId, state);
+  }, [state, tabId]);
   const [paletteFilter, setPaletteFilter] = useState('');
 
   const canvasRef    = useRef(null);
@@ -594,14 +700,29 @@ export const ComposeWorkspace = () => {
   };
 
   const handleCanvasPointerUp = e => {
+    // ── Finish or cancel a drag-to-connect gesture ──────────────────────────
+    if (state.connecting) {
+      // elementFromPoint finds what's visually under the pointer regardless of
+      // pointer capture, so we can detect the input port the user released on.
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const portEl = el?.closest?.('[data-port="input"]');
+      const nodeEl = portEl?.closest?.('[data-node-id]');
+      const toNodeId = nodeEl?.dataset?.nodeId;
+      if (toNodeId) {
+        dispatch({ type: 'FINISH_CONNECT', payload: { toNodeId } });
+      } else {
+        dispatch({ type: 'CANCEL_CONNECT' });
+      }
+      panDragRef.current = null;
+      return;
+    }
+
+    // ── End a canvas pan ────────────────────────────────────────────────────
     if (panDragRef.current) {
       if (!panDragRef.current.moved) {
-        // Treated as a click on canvas background → deselect
         dispatch({ type: 'SELECT_NODE', payload: { id: null } });
       }
       panDragRef.current = null;
-    } else if (state.connecting && isBackground(e)) {
-      dispatch({ type: 'CANCEL_CONNECT' });
     }
   };
 
@@ -627,14 +748,17 @@ export const ComposeWorkspace = () => {
         onPointerMove={handleCanvasPointerMove}
         onPointerUp={handleCanvasPointerUp}
       >
-        {/* World layer — pans with canvas */}
+        {/* World layer — pans with canvas; must fill canvas so SVG child sizes correctly */}
         <div
           ref={worldRef}
           className="cs--compose-world"
-          style={{ transform: `translate(${state.pan.x}px, ${state.pan.y}px)` }}
+          style={{ position: 'absolute', inset: 0, transform: `translate(${state.pan.x}px, ${state.pan.y}px)` }}
         >
-          {/* SVG edge layer */}
-          <svg className="cs--compose-svg-layer">
+          {/* SVG edge layer — covers the full canvas; overflow:visible lets curves extend beyond */}
+          <svg
+            className="cs--compose-svg-layer"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}
+          >
             <defs>
               <marker
                 id="arrowhead"
@@ -693,6 +817,7 @@ export const ComposeWorkspace = () => {
               isConnecting={!!state.connecting}
               dispatch={dispatch}
               nodeDragRef={nodeDragRef}
+              canvasRef={canvasRef}
             />
           ))}
         </div>

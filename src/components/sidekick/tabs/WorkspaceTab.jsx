@@ -26,7 +26,7 @@ const WORKSPACE_MAP = {
   Operate: OperateWorkspace,
 };
 
-export const WorkspaceTab = ({ type, label }) => {
+export const WorkspaceTab = ({ type, label, id }) => {
   const Workspace = WORKSPACE_MAP[type];
 
   if (!Workspace) {
@@ -37,5 +37,5 @@ export const WorkspaceTab = ({ type, label }) => {
     );
   }
 
-  return <Workspace label={label} />;
+  return <Workspace label={label} tabId={id} />;
 };
