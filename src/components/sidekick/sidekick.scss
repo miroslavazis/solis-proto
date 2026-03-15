@@ -101,6 +101,14 @@
   flex-shrink: 0;
 }
 
+.cs--sidekick-btn--active.cds--btn--ghost {
+  background-color: $layer-selected-01;
+
+  &:hover {
+    background-color: $layer-selected-hover-01;
+  }
+}
+
 // ─── Overview tab ─────────────────────────────────────────────────────────────
 
 .cs--overview-tab {
@@ -122,6 +130,15 @@
   overflow: hidden;
 }
 
+.cs--maximized-sessions {
+  flex: 1; // 1/8 width
+  min-inline-size: 0; // prevent flex content from inflating the column
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-inline-end: 1px solid $border-subtle-01;
+}
+
 .cs--maximized-overview {
   flex: 5; // 5/8 width
   display: flex;
@@ -138,7 +155,7 @@
 }
 
 .cs--maximized-assistant {
-  flex: 3; // 3/8 width
+  flex: 2; // 2/8 width (reduced from 3 to make room for sessions)
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -149,6 +166,144 @@
     flex-direction: column;
     overflow: hidden;
   }
+}
+
+// ─── Sessions panel ───────────────────────────────────────────────────────────
+
+.cs--sessions-panel {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+.cs--sessions-panel__header {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  block-size: $spacing-08; // matches Carbon tab bar height (40px)
+  flex-shrink: 0;
+  padding-inline: $spacing-04;
+  border-block-end: 1px solid $border-subtle-01;
+}
+
+.cs--sessions-panel__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: $icon-secondary;
+  padding: 0;
+
+  &:hover { color: $icon-primary; }
+}
+
+.cs--sessions-panel__icon {
+  flex-shrink: 0;
+  color: $icon-secondary;
+}
+
+.cs--sessions-panel__title {
+  @include type-style('body-compact-01');
+
+  color: $text-primary;
+  font-weight: 600;
+}
+
+.cs--sessions-panel__search {
+  flex-shrink: 0;
+  border-block-end: 1px solid $border-subtle-01;
+
+  .cds--search {
+    inline-size: 100%;
+  }
+}
+
+.cs--sessions-panel__list {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-color: $background-active $layer;
+}
+
+.cs--sessions-panel__empty {
+  @include type-style('body-01');
+
+  color: $text-secondary;
+  padding: $spacing-05 $spacing-04;
+  margin: 0;
+}
+
+.cs--sessions-group {
+  padding-block-start: $spacing-04;
+}
+
+.cs--sessions-group__label {
+  @include type-style('label-01');
+
+  color: $text-secondary;
+  font-weight: 600;
+  padding-inline: $spacing-04;
+  margin: 0 0 $spacing-02;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cs--sessions-item {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  background: transparent;
+
+  &:hover {
+    background-color: $layer-hover-01;
+
+    .cs--sessions-item__label { color: $text-primary; }
+    .cs--sessions-item__delete { opacity: 1; pointer-events: auto; }
+  }
+
+  &--active {
+    background-color: $layer-selected-01;
+
+    .cs--sessions-item__label { color: $text-primary; }
+
+    &:hover { background-color: $layer-selected-hover-01; }
+  }
+}
+
+.cs--sessions-item__label {
+  flex: 1;
+  min-inline-size: 0;
+  padding: $spacing-03 $spacing-04;
+  border: none;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  color: $text-secondary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include type-style('body-compact-01');
+}
+
+.cs--sessions-item__delete {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 $spacing-03;
+  block-size: 100%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: $icon-secondary;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms ease;
+
+  &:hover { color: $icon-primary; }
 }
 
 // ─── Maximized priority rows ──────────────────────────────────────────────────
@@ -723,7 +878,8 @@
   padding: $spacing-03;
 }
 
-.cs--compose-node-icon {
+.cs--compose-node-icon,
+.cs--compose-palette-item-icon {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -736,14 +892,16 @@
   font-size: 12px;
 }
 
-.cs--compose-node-text {
+.cs--compose-node-text,
+.cs--compose-palette-item-text {
   display: flex;
   flex-direction: column;
   gap: 1px;
   min-inline-size: 0;
 }
 
-.cs--compose-node-label {
+.cs--compose-node-label,
+.cs--compose-palette-item-label {
   @include type-style('body-compact-01');
 
   color: $text-primary;
@@ -752,7 +910,8 @@
   text-overflow: ellipsis;
 }
 
-.cs--compose-node-subtitle {
+.cs--compose-node-subtitle,
+.cs--compose-palette-item-subtitle {
   @include type-style('label-01');
 
   color: $text-secondary;
@@ -956,40 +1115,6 @@
   }
 }
 
-.cs--compose-palette-item-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  inline-size: 28px;
-  block-size: 28px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.cs--compose-palette-item-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-inline-size: 0;
-}
-
-.cs--compose-palette-item-label {
-  @include type-style('body-compact-01');
-
-  color: $text-primary;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cs--compose-palette-item-subtitle {
-  @include type-style('label-01');
-
-  color: $text-secondary;
-}
 
 // ─── Floating properties panel ────────────────────────────────────────────────
 

@@ -11,6 +11,10 @@ import { defineConfig } from 'vite';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  ssr: {
+    // better-sqlite3 is a native Node addon and must not be bundled by Vite.
+    external: ['better-sqlite3'],
+  },
   test: {
     globals: true,
     environment: 'jsdom',

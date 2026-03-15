@@ -13,16 +13,15 @@ import {
   TabPanels,
   TabPanel,
   Button,
-  OverflowMenu,
-  OverflowMenuItem,
 } from '@carbon/react';
-import { Close, Minimize } from '@carbon/icons-react';
+import { Close, Minimize, Settings } from '@carbon/icons-react';
 import classNames from 'classnames';
 import { SidekickHeader } from './SidekickHeader';
 import { OverviewTab } from './tabs/OverviewTab';
 import { AssistantTab } from './tabs/AssistantTab';
 import { WorkspaceTab } from './tabs/WorkspaceTab';
 import { ChatInput } from './chat/ChatInput';
+import { SessionsPanel } from './sessions/SessionsPanel';
 import { useSidekick } from '../../context/SidekickContext';
 
 export const SidekickPanel = ({ open, onClose }) => {
@@ -38,6 +37,7 @@ export const SidekickPanel = ({ open, onClose }) => {
   } = useSidekick();
 
   const [activePanelTab, setActivePanelTab] = useState(0);
+  const [showSessions, setShowSessions] = useState(false);
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -60,6 +60,9 @@ export const SidekickPanel = ({ open, onClose }) => {
     >
       {isMaximized ? (
         <div className="cs--maximized-body">
+          <div className="cs--maximized-sessions">
+            <SessionsPanel />
+          </div>
           <div className="cs--maximized-overview">
             <Tabs
               selectedIndex={activeWorkspaceIndex}
@@ -114,25 +117,16 @@ export const SidekickPanel = ({ open, onClose }) => {
                   <Tab>Assistant</Tab>
                 </TabList>
                 <div className="cs--sidekick-header__actions">
-                  <OverflowMenu
-                    aria-label="Sidekick options"
-                    flipped
+                  <Button
+                    kind="ghost"
                     size="sm"
-                    align="bottom-end"
-                  >
-                    <OverflowMenuItem
-                      itemText="Open in full view"
-                      onClick={() => console.log('full view')}
-                    />
-                    <OverflowMenuItem
-                      itemText="Send feedback"
-                      onClick={() => console.log('feedback')}
-                    />
-                    <OverflowMenuItem
-                      itemText="Settings"
-                      onClick={() => console.log('settings')}
-                    />
-                  </OverflowMenu>
+                    hasIconOnly
+                    renderIcon={Settings}
+                    iconDescription="Settings"
+                    onClick={() => console.log('settings')}
+                    tooltipPosition="bottom"
+                    tooltipAlignment="center"
+                  />
                   <Button
                     kind="ghost"
                     size="sm"
@@ -168,12 +162,17 @@ export const SidekickPanel = ({ open, onClose }) => {
         <>
           <Tabs
             selectedIndex={activePanelTab}
-            onChange={({ selectedIndex }) => setActivePanelTab(selectedIndex)}
+            onChange={({ selectedIndex }) => {
+              setActivePanelTab(selectedIndex);
+              setShowSessions(false);
+            }}
           >
             <SidekickHeader
               onClose={onClose}
               onMaximize={() => setIsMaximized((prev) => !prev)}
               isMaximized={isMaximized}
+              onToggleSessions={() => setShowSessions((prev) => !prev)}
+              sessionsOpen={showSessions}
             />
             <TabPanels>
               <TabPanel>
@@ -184,8 +183,12 @@ export const SidekickPanel = ({ open, onClose }) => {
               </TabPanel>
             </TabPanels>
           </Tabs>
+          {showSessions && (
+            <SessionsPanel hideHeader onClose={() => setShowSessions(false)} />
+          )}
           <ChatInput
             onSend={(text) => {
+              setShowSessions(false);
               setActivePanelTab(1);
               sendMessage(text);
             }}
@@ -193,6 +196,7 @@ export const SidekickPanel = ({ open, onClose }) => {
           />
         </>
       )}
+
     </div>
   );
 };
