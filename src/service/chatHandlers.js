@@ -13,8 +13,11 @@ import { getChatResponse } from './chatService.js';
  * Accepts: { message: string }
  * Returns: {
  *   intent: { verb: string|null, noun: string|null, intent: string|null },
- *   message: { role: 'assistant', name: string, segments: Array }
+ *   message: { role: 'assistant', name: string, segments: Array },
+ *   workspaceConfig: Array<{ datasetId: string, title: string }>|null
  * }
+ *
+ * `workspaceConfig` is only populated when intent.verb === 'Analyze'.
  */
 export const chat = async (req, res) => {
   const { message } = req.body;
@@ -24,7 +27,7 @@ export const chat = async (req, res) => {
   }
 
   try {
-    const { intent, responseText } = await getChatResponse(message);
+    const { intent, responseText, workspaceConfig } = await getChatResponse(message);
 
     return res.json({
       intent,
@@ -33,6 +36,7 @@ export const chat = async (req, res) => {
         name: 'watsonx',
         segments: [{ type: 'paragraph', text: responseText }],
       },
+      workspaceConfig,
     });
   } catch (error) {
     console.error('Chat error:', error);

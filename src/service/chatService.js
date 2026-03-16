@@ -7,6 +7,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { resolveIntent } from './intentService.js';
+import { generateWorkspaceConfig } from './analyzeService.js';
 
 const client = new Anthropic();
 
@@ -16,34 +17,42 @@ Always begin your response with a single sentence that naturally summarizes what
 
 /**
  * Classifies the user's intent and generates a Claude-powered chat response.
+ * When the intent verb is "Analyze", also generates a workspace layout config
+ * in parallel with the chat response (no extra sequential latency).
  *
  * @param {string} message - The raw user message
  * @returns {Promise<{
  *   intent: { verb: string|null, noun: string|null, intent: string|null },
- *   responseText: string
+ *   responseText: string,
+ *   workspaceConfig: Array<{ datasetId: string, title: string }>|null
  * }>}
  */
 export const getChatResponse = async (message) => {
-  // Step 1: Classify intent
+  // Step 1: Classify intent (must complete before steps 2 & 3 so we have the noun)
   const intent = await resolveIntent(message);
 
-  // Step 2: Build intent context to guide the response
+  // Step 2: Build intent context to guide the chat response
   const intentContext = intent.intent
     ? `Detected user intent — Mode: "${intent.verb}", Domain object: "${intent.noun}" (combined: "${intent.intent}").`
     : 'No specific intent could be classified from this message.';
 
-  // Step 3: Generate response using the classified intent as context
-  const response = await client.messages.create({
-    model: 'claude-haiku-4-5',
-    max_tokens: 512,
-    system: `${SYSTEM_PROMPT}\n\nIntent context: ${intentContext}`,
-    messages: [{ role: 'user', content: message }],
-  });
+  // Step 3: Generate chat response and (if Operate) workspace config in parallel
+  const [response, workspaceConfig] = await Promise.all([
+    client.messages.create({
+      model: 'claude-haiku-4-5',
+      max_tokens: 512,
+      system: `${SYSTEM_PROMPT}\n\nIntent context: ${intentContext}`,
+      messages: [{ role: 'user', content: message }],
+    }),
+    intent.verb === 'Operate'
+      ? generateWorkspaceConfig(intent.noun)
+      : Promise.resolve(null),
+  ]);
 
   const responseText =
     response.content[0]?.text?.trim() ??
     'I was unable to generate a response. Please try again.';
 
-  return { intent, responseText };
+  return { intent, responseText, workspaceConfig };
 };
 

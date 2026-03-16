@@ -5,31 +5,53 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { Grid, Column } from '@carbon/react';
-import { DataWidget } from '../../widgets/DataWidget';
-import workOrderAnalysisConfig from '../../config/widgets/work-order-analysis.json';
-import resilienceConfig from '../../config/widgets/resilience.json';
-import vulnerabilitiesConfig from '../../config/widgets/vulnerabilities.json';
+import { DataVizWidget } from '../../widgets/DataVizWidget';
 
-export const AnalyzeWorkspace = () => (
-  <div className="cs--overview-tab">
-    <div className="cs--priority-row">
-      <Grid narrow>
-        <Column sm={4} md={8} lg={16}>
-          <DataWidget config={workOrderAnalysisConfig} />
-        </Column>
-      </Grid>
-    </div>
-
-    <div className="cs--priority-row">
-      <Grid narrow>
-        <Column sm={4} md={4} lg={8}>
-          <DataWidget config={resilienceConfig} />
-        </Column>
-        <Column sm={4} md={4} lg={8}>
-          <DataWidget config={vulnerabilitiesConfig} />
-        </Column>
-      </Grid>
-    </div>
+/**
+ * Shown when no workspaceConfig has been generated yet (e.g. on first render
+ * before the API response arrives, or for non-Analyze tabs).
+ */
+const AnalyzeWorkspacePlaceholder = () => (
+  <div className="cs--workspace cs--workspace--analyze cs--analyze-placeholder">
+    <p className="cs--analyze-placeholder__text">
+      Ask the assistant to analyze a data object — for example,
+      &ldquo;show me my assets&rdquo; or &ldquo;analyze work orders&rdquo;.
+    </p>
   </div>
 );
+
+/**
+ * Renders a Claude-generated workspace layout for an Analyze intent.
+ *
+ * workspaceConfig is an array of { datasetId, title } produced by
+ * analyzeService.generateWorkspaceConfig(). The first item is rendered
+ * full-width as the primary view; the remaining items appear in a
+ * 2-column grid of supporting charts/metrics below.
+ *
+ * @param {{ workspaceConfig: Array<{ datasetId: string, title: string }>|null }} props
+ */
+export const AnalyzeWorkspace = ({ workspaceConfig }) => {
+  if (!workspaceConfig?.length) {
+    return <AnalyzeWorkspacePlaceholder />;
+  }
+
+  const [primary, ...secondary] = workspaceConfig;
+
+  return (
+    <div className="cs--workspace cs--workspace--analyze">
+      {/* Primary — full-width record list or most important view */}
+      <div className="cs--analyze-primary">
+        <DataVizWidget config={{ title: primary.title, datasetId: primary.datasetId }} />
+      </div>
+
+      {/* Secondary — 2-column grid of supporting charts and metric tiles */}
+      {secondary.length > 0 && (
+        <div className="cs--analyze-secondary">
+          {secondary.map(({ datasetId, title }) => (
+            <DataVizWidget key={datasetId} config={{ title, datasetId }} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
