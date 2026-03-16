@@ -94,6 +94,39 @@ export const datasets = [
       { id: 'VA-2026-0018', finding_id: 'VA-2026-0018', scan_date: '2026-03-14', datasource_name: 'wxd-breakaway-kafka',         test_name: 'Schema registry allows weak TLS cipher suites', category: 'Encryption',      severity: 'Medium', cvss: 6.7, status: 'Open', affected_object: 'schema-registry listener :8081',          recommendation: 'Disable weak ciphers and upgrade dependent client.' },
     ],
   },
+  // ── Vulnerabilities KPI ───────────────────────────────────────────────────────
+
+  {
+    id: 'guardium-vulnerabilities-kpi',
+    title: 'Vulnerabilities',
+    domain: 'data-security',
+    _meta: { kind: 'kpi' },
+    metrics: {
+      ariaLabel: 'Vulnerability summary',
+      items: [
+        { label: 'Total Findings',  value: 18,  totalLabel: 'Open',      total: 18  },
+        { label: 'High Severity',   value: 9,   totalLabel: 'of total',  total: 18  },
+        { label: 'Highest CVSS',    value: 9.0, totalLabel: 'Max score', total: 10  },
+      ],
+    },
+  },
+
+  // ── Risk Events KPI ───────────────────────────────────────────────────────────
+
+  {
+    id: 'guardium-risk-events-kpi',
+    title: 'Risk Events',
+    domain: 'data-security',
+    _meta: { kind: 'kpi' },
+    metrics: {
+      ariaLabel: 'Risk event summary',
+      items: [
+        { label: 'Total Events',       value: 18, totalLabel: 'Active',    total: 17  },
+        { label: 'High Severity',      value: 8,  totalLabel: 'of total',  total: 18  },
+        { label: 'Highest Risk Score', value: 94, totalLabel: 'Max score', total: 100 },
+      ],
+    },
+  },
 ];
 
 // ─── Fallback workspace configs per noun ──────────────────────────────────────

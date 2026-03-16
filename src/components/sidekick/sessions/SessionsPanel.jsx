@@ -117,7 +117,7 @@ export const SessionsPanel = ({ onClose, hideHeader }) => {
           renderIcon={Add}
           onClick={() => { newSession(); onClose?.(); }}
         >
-          New chat
+          New Session
         </Button>
       </div>
 

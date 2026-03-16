@@ -29,8 +29,8 @@ export const OverviewTab = ({ isMaximized }) => (
           <Grid narrow>
             {widgetsByPriority[p]
               .filter(([, entry]) => !entry.hideWhenMaximized)
-              .map(([id, { component: Widget, config }]) => (
-                <Column key={id} sm={4} md={4} lg={8}>
+              .map(([id, { component: Widget, config, spanFull }]) => (
+                <Column key={id} sm={4} md={4} lg={spanFull ? 16 : 8}>
                   {config ? <Widget config={config} /> : <Widget />}
                 </Column>
               ))}

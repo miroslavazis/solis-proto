@@ -1,0 +1,38 @@
+{
+  "priority": 1,
+  "title": "Vulnerabilities",
+  "infoDescription": "About vulnerabilities",
+  "metrics": {
+    "ariaLabel": "Vulnerability summary",
+    "items": [
+      { "label": "Total Findings", "value": 18, "totalLabel": "Open", "total": 18 },
+      { "label": "High Severity",  "value": 9,  "totalLabel": "of total", "total": 18 }
+    ]
+  },
+  "list": {
+    "label": "Highest severity findings",
+    "ariaLabel": "Highest severity vulnerability findings",
+    "viewAllText": "View all findings",
+    "total": 18,
+    "items": [
+      {
+        "id": "VA-2026-0013",
+        "type": "cve",
+        "riskScore": 9.0,
+        "remediation": "Rotate secret, remove from active configs, and enforce pre-commit secret scanning."
+      },
+      {
+        "id": "VA-2026-0005",
+        "type": "cve",
+        "riskScore": 8.8,
+        "remediation": "Enable protected mode, restrict bind addresses, and enforce network policy."
+      },
+      {
+        "id": "VA-2026-0014",
+        "type": "cve",
+        "riskScore": 8.6,
+        "remediation": "Remove public ACLs, enforce bucket owner controls, and invalidate any public URLs."
+      }
+    ]
+  }
+}
