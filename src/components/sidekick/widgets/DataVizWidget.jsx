@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { InlineLoading, Pagination } from '@carbon/react';
 import {
   DataTable,
@@ -146,22 +146,16 @@ const DataTableRenderer = ({ dataset, filterable = false }) => {
   const [pageSize, setPageSize] = useState(30);
   const [filterText, setFilterText] = useState('');
 
-  // Reset to page 1 whenever the filter changes.
-  useEffect(() => { setPage(1); }, [filterText]);
-
-  // Pre-filter rows before handing them to DataTable so sort + pagination
-  // both operate on the narrowed result set.
-  const filteredRows = filterText
-    ? rows.filter((row) =>
-        row.cells
-          ? row.cells.some((cell) =>
-              String(cell.value ?? '').toLowerCase().includes(filterText.toLowerCase())
-            )
-          : Object.values(row).some((v) =>
-              String(v ?? '').toLowerCase().includes(filterText.toLowerCase())
-            )
-      )
-    : rows;
+  // Memoized so Carbon DataTable only re-normalizes rows when the source data
+  // or filter text actually changes — not on every page/pageSize update.
+  // `filterText.toLowerCase()` is hoisted out of the per-cell loop.
+  const filteredRows = useMemo(() => {
+    if (!filterText) return rows;
+    const needle = filterText.toLowerCase();
+    return rows.filter((row) =>
+      Object.values(row).some((v) => String(v ?? '').toLowerCase().includes(needle))
+    );
+  }, [rows, filterText]);
 
   return (
     <div className="cs--data-viz-table">
@@ -185,7 +179,7 @@ const DataTableRenderer = ({ dataset, filterable = false }) => {
                       placeholder="Filter rows…"
                       persistent
                       value={filterText}
-                      onChange={(e) => setFilterText(e.target.value)}
+                      onChange={(e) => { setFilterText(e.target.value); setPage(1); }}
                     />
                   </TableToolbarContent>
                 </TableToolbar>
@@ -294,7 +288,12 @@ export const DataVizWidget = ({ config, filterable = false }) => {
         <InlineLoading description="Loading data…" />
       )}
 
-      {dataset && Renderer && <Renderer dataset={dataset} filterable={filterable} />}
+      {dataset && Renderer && (
+        <Renderer
+          dataset={dataset}
+          {...(dataset.vizType === 'table' && { filterable })}
+        />
+      )}
     </div>
   );
 };
