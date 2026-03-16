@@ -12,10 +12,10 @@ import { TeaserWidget } from './widgets/TeaserWidget';
 import { WelcomeWidget } from './widgets/WelcomeWidget';
 import analyzeConfig from './config/widgets/analyze.json';
 import dataIntegrationConfig from './config/widgets/data-integration.json';
-import dataVizConfig from './config/widgets/data-viz.json';
+import guardiumRiskEventsConfig from './config/widgets/guardium-risk-events.json';
+import guardiumVulnerabilitiesConfig from './config/widgets/guardium-vulnerabilities.json';
 import optimizationConfig from './config/widgets/optimization.json';
 import resilienceConfig from './config/widgets/resilience.json';
-import vulnerabilitiesConfig from './config/widgets/vulnerabilities.json';
 import welcomeConfig from './config/widgets/welcome.json';
 
 /**
@@ -26,9 +26,9 @@ import welcomeConfig from './config/widgets/welcome.json';
  */
 const BASE_REGISTRY = {
   analyze:           { component: AnalyzeWidget,  priority: analyzeConfig.priority,       hideWhenMaximized: true },
-  resilience:        { component: DataWidget,      config: resilienceConfig,               priority: resilienceConfig.priority },
-  vulnerabilities:   { component: DataWidget,      config: vulnerabilitiesConfig,          priority: vulnerabilitiesConfig.priority },
-  'data-viz':        { component: DataVizWidget,   config: dataVizConfig,                  priority: dataVizConfig.priority },
+  resilience:        { component: DataWidget,      config: resilienceConfig,                     priority: resilienceConfig.priority },
+  vulnerabilities:   { component: DataWidget,      config: guardiumVulnerabilitiesConfig,         priority: guardiumVulnerabilitiesConfig.priority },
+  'risk-events':     { component: DataWidget,      config: guardiumRiskEventsConfig,              priority: guardiumRiskEventsConfig.priority },
   optimization:      { component: TeaserWidget,    config: optimizationConfig,             priority: optimizationConfig.priority },
   'data-integration':{ component: TeaserWidget,    config: dataIntegrationConfig,          priority: dataIntegrationConfig.priority },
 };
@@ -42,6 +42,7 @@ export const WIDGET_REGISTRY = {
     component: WelcomeWidget,
     config: { ...welcomeConfig, priority1Count },
     priority: welcomeConfig.priority,
+    spanFull: true,
   },
   ...BASE_REGISTRY,
 };

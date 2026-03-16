@@ -6,6 +6,7 @@
  */
 import { chat } from '../service/chatHandlers.js';
 import { getData } from '../service/dataHandlers.js';
+import { getSummary } from '../service/summaryHandlers.js';
 import defaultAlmHandlers from '../service/almHandlers.js';
 import defaultSidekickSessionHandlers from '../service/sidekickSessionHandlers.js';
 import { handleMcpRequest as almMcp } from '../mcp/almServer.js';
@@ -30,6 +31,9 @@ export const getRoutes = (
   sidekickSessionHandlers = defaultSidekickSessionHandlers,
   mcpHandlers = defaultMcpHandlers,
 ) => {
+  // Welcome summary — Claude-generated status briefing for the Overview widget
+  app.get('/api/welcome-summary', getSummary);
+
   // Chat route — classifies intent and returns a Claude-generated response
   app.post('/api/chat', chatHandlers.chat);
 

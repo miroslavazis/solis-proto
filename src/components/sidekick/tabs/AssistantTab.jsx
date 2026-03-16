@@ -27,8 +27,12 @@ const CONVERSATION_STARTERS = [
     prompt: 'Show me vulnerabilities on my data stores',
   },
   {
-    title: 'Try an action with webmethods Hybrid Integration',
-    prompt: 'Create an application integration into my bucket',
+    title: 'Try an action with App Connect',
+    prompt: 'Create an integration to move application data into my bucket',
+  },
+  {
+    title: 'Try an action with Maximo',
+    prompt: 'What are my open work orders?',
   },
 ];
 

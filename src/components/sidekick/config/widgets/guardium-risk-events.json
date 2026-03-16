@@ -1,0 +1,41 @@
+{
+  "priority": 2,
+  "title": "Risk Events",
+  "infoDescription": "About risk events",
+  "metrics": {
+    "ariaLabel": "Risk event summary",
+    "items": [
+      { "label": "Total Events",       "value": 18, "totalLabel": "Active",    "total": 17  },
+      { "label": "High Severity",      "value": 8,  "totalLabel": "of total",  "total": 18  }
+    ]
+  },
+  "list": {
+    "label": "Highest severity events",
+    "ariaLabel": "Highest severity risk events",
+    "viewAllText": "View all events",
+    "total": 18,
+    "items": [
+      {
+        "id": "RE-2026-0009",
+        "type": "action",
+        "title": "Potential exfiltration",
+        "impact": "High",
+        "description": "Contractor account exported 42 GB of user-level rider data, 19× above peer baseline, during off-hours."
+      },
+      {
+        "id": "RE-2026-0001",
+        "type": "action",
+        "title": "Sensitive data exposure",
+        "impact": "High",
+        "description": "Service account queried 8.7M rows containing precise ride traces and rider identifiers outside approved workflows."
+      },
+      {
+        "id": "RE-2026-0013",
+        "type": "action",
+        "title": "Sensitive secret exposure",
+        "impact": "High",
+        "description": "Repository history ingested into lakehouse contains an embedded object-storage access key."
+      }
+    ]
+  }
+}

@@ -363,6 +363,51 @@
     color: $text-secondary;
     margin: 0;
   }
+
+  .cs--welcome-widget__briefing {
+    margin-top: $spacing-03;
+
+    .cs--welcome-widget__column + .cs--welcome-widget__column {
+      margin-top: $spacing-05;
+    }
+  }
+
+  .cs--welcome-widget__column {
+    min-width: 0; // prevent overflow in grid
+  }
+
+  .cs--welcome-widget__section-label {
+    @include type-style('label-01');
+
+    color: $text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 $spacing-02;
+  }
+
+  .cs--welcome-widget__list {
+    @include type-style('body-compact-01');
+
+    color: $text-primary;
+    list-style-type: disc !important;
+    margin: 0;
+    padding-left: $spacing-05;
+
+    li {
+      margin-bottom: $spacing-02;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+// Two-column briefing layout when the sidekick panel is expanded
+.cs--sidekick-panel--maximized .cs--welcome-widget__briefing {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-06;
 }
 
 // ─── Widget cards ─────────────────────────────────────────────────────────────
@@ -1386,6 +1431,7 @@
   overflow-y: auto;
   padding: $spacing-05;
   gap: $spacing-05;
+  background-color: $background;
 }
 
 .cs--analyze-primary {
