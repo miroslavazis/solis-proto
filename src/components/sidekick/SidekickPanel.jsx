@@ -104,7 +104,12 @@ export const SidekickPanel = ({ open, onClose }) => {
                 </TabPanel>
                 {workspaceTabs.map((tab) => (
                   <TabPanel key={tab.id}>
-                    <WorkspaceTab type={tab.type} label={tab.label} id={tab.id} />
+                    <WorkspaceTab
+                      type={tab.type}
+                      label={tab.label}
+                      id={tab.id}
+                      workspaceConfig={tab.workspaceConfig}
+                    />
                   </TabPanel>
                 ))}
               </TabPanels>

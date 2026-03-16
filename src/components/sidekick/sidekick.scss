@@ -18,7 +18,7 @@
   inset-block-start: $spacing-09; // sits flush below 48px Carbon header
   inset-inline-end: 0;
   block-size: calc(100vh - #{$spacing-09});
-  inline-size: 24rem;
+  inline-size: 30rem;
   z-index: 8500; // above side nav + header (8000); below modals (9000)
   display: flex;
   flex-direction: column;
@@ -1262,22 +1262,56 @@
 
 // ─── Operate workspace ────────────────────────────────────────────────────────
 
-.cs--operate-table {
-  margin-block-start: $spacing-05;
+.cs--operate-secondary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-05;
+  flex-shrink: 0;
+
+  .cs--data-viz-widget {
+    max-block-size: 348px;
+    overflow-y: auto;
+  }
 }
 
-.cs--operate-stat__value {
-  @include type-style('heading-05');
-
-  color: $text-primary;
-  margin-block: $spacing-02 $spacing-01;
-  line-height: 1;
+.cs--operate-primary {
+  flex: 1;
+  overflow-y: auto;
+  min-block-size: 0;
 }
 
-.cs--operate-stat__label {
-  @include type-style('label-01');
+// ─── Analyze workspace ────────────────────────────────────────────────────────
 
-  color: $text-secondary;
+.cs--workspace {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  overflow-y: auto;
+  padding: $spacing-05;
+  gap: $spacing-05;
+}
+
+.cs--analyze-primary {
+  flex-shrink: 0;
+}
+
+.cs--analyze-secondary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-05;
+}
+
+.cs--analyze-placeholder {
+  align-items: center;
+  justify-content: center;
+}
+
+.cs--analyze-placeholder__text {
+  @include type-style('body-compact-01');
+
+  color: $text-helper;
+  text-align: center;
+  max-inline-size: 24rem;
 }
 
 // ─── Workspace tabs ───────────────────────────────────────────────────────────

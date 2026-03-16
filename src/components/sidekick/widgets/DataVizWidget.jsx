@@ -6,7 +6,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { InlineLoading } from '@carbon/react';
+import { InlineLoading, Pagination } from '@carbon/react';
 import {
   DataTable,
   Table,
@@ -133,9 +133,14 @@ const MetricsRenderer = ({ dataset }) => {
 
 const DataTableRenderer = ({ dataset }) => {
   const { headers, rows } = dataset;
+  const [{ page, pageSize }, setPagination] = useState({ page: 1, pageSize: 30 });
+
+  const start = (page - 1) * pageSize;
+  const visibleRows = rows.slice(start, start + pageSize);
+
   return (
     <div className="cs--data-viz-table">
-      <DataTable rows={rows} headers={headers} isSortable size="sm">
+      <DataTable rows={visibleRows} headers={headers} isSortable size="sm">
         {({
           rows: tableRows,
           headers: tableHeaders,
@@ -170,6 +175,17 @@ const DataTableRenderer = ({ dataset }) => {
           </TableContainer>
         )}
       </DataTable>
+      {rows.length > pageSize && (
+        <Pagination
+          pageSizes={[30, 50]}
+          totalItems={rows.length}
+          page={page}
+          pageSize={pageSize}
+          onChange={({ page: p, pageSize: ps }) =>
+            setPagination({ page: p, pageSize: ps })
+          }
+        />
+      )}
     </div>
   );
 };

@@ -25,7 +25,13 @@ import {
  *   }
  *
  * workspaceTabs shape:
- *   Array<{ id: number, type: 'Monitor'|'Analyze'|'Compose'|'Operate', label: string, state?: object }>
+ *   Array<{
+ *     id: number,
+ *     type: 'Monitor'|'Analyze'|'Compose'|'Operate',
+ *     label: string,
+ *     workspaceConfig?: Array<{ datasetId: string, title: string }>,
+ *     state?: object
+ *   }>
  *
  * messages / isLoading are stored here so chat state persists when
  * switching between minimized and maximized views (which unmount/remount
@@ -45,12 +51,13 @@ export const SidekickProvider = ({ children }) => {
 
   // Returns the new tab so callers can use it synchronously before React
   // commits the state update (avoids stale-closure reads in sendMessage).
-  const addWorkspaceTab = (intent) => {
+  const addWorkspaceTab = (intent, workspaceConfig = null) => {
     if (!intent?.verb) return null;
     const newTab = {
       id: Date.now(),
       type: intent.verb,
       label: intent.intent || intent.verb,
+      ...(workspaceConfig ? { workspaceConfig } : {}),
     };
     setWorkspaceTabs((prev) => [...prev, newTab]);
     // New tab index = current length + 1 (Overview occupies index 0)
@@ -69,14 +76,14 @@ export const SidekickProvider = ({ children }) => {
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
     try {
-      const { intent, message: assistantMessage } = await sendChatMessage(text);
+      const { intent, message: assistantMessage, workspaceConfig } = await sendChatMessage(text);
       setUserIntent(intent);
 
       // Build the tabs array for persistence before React commits the state
       // update — addWorkspaceTab returns the new tab synchronously.
       let currentTabs = workspaceTabs;
       if (intent.verb) {
-        const newTab = addWorkspaceTab(intent);
+        const newTab = addWorkspaceTab(intent, workspaceConfig ?? null);
         if (newTab) currentTabs = [...workspaceTabs, newTab];
       }
 

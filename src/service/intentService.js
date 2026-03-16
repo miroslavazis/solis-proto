@@ -38,10 +38,11 @@ const MODES = ['Monitor', 'Analyze', 'Compose', 'Operate'];
 
 /**
  * DOMAIN OBJECTS (noun)
- * Sourced from Asset Lifecycle Management domain.
+ * Covers Asset Lifecycle Management and App Observability domains.
  * This list may grow over time.
  */
 const DOMAIN_OBJECTS = [
+  // ALM
   'Assembly Line',
   'Asset',
   'Incident',
@@ -50,6 +51,8 @@ const DOMAIN_OBJECTS = [
   'Technician',
   'Service',
   'Integration',
+  // App Observability (Concert)
+  'Application',
 ];
 
 const SYSTEM_PROMPT = `You are an intent classifier for an asset lifecycle management system.
@@ -90,6 +93,9 @@ Examples:
 - "Show me a list of work orders" → {"verb": "Operate", "noun": "Work Order"}
 - "Bring up a list of open work orders" → {"verb": "Operate", "noun": "Work Order"}
 - "Assign this work order to Maria" → {"verb": "Operate", "noun": "Work Order"}
+- "Show me my applications" → {"verb": "Operate", "noun": "Application"}
+- "List all applications" → {"verb": "Operate", "noun": "Application"}
+- "What applications do I have?" → {"verb": "Operate", "noun": "Application"}
 - "hello" → {"verb": null, "noun": null}`;
 
 const client = new Anthropic();

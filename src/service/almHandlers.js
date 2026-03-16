@@ -663,6 +663,10 @@ export const getWorkOrder = (req, res) => {
   });
 };
 
+// Named exports of raw data arrays and lookup maps — used by dataService.js
+// to build dataset rows without duplicating data.
+export { assets, technicians, parts, workOrders, locations, inventory, suppliers, locMap, assetMap };
+
 export default {
   getLocations,
   getAssemblyLines,
