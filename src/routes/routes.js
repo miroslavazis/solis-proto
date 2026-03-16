@@ -8,6 +8,11 @@ import { chat } from '../service/chatHandlers.js';
 import { getData } from '../service/dataHandlers.js';
 import defaultAlmHandlers from '../service/almHandlers.js';
 import defaultSidekickSessionHandlers from '../service/sidekickSessionHandlers.js';
+import { handleMcpRequest as almMcp } from '../mcp/almServer.js';
+import { handleMcpRequest as guardiumMcp } from '../mcp/guardiumServer.js';
+import { handleMcpRequest as concertMcp } from '../mcp/concertServer.js';
+
+const defaultMcpHandlers = { alm: almMcp, guardium: guardiumMcp, concert: concertMcp };
 
 /**
  * Registers all API routes on the given Express app instance.
@@ -23,6 +28,7 @@ export const getRoutes = (
   dataVizHandlers = { getData },
   almHandlers = defaultAlmHandlers,
   sidekickSessionHandlers = defaultSidekickSessionHandlers,
+  mcpHandlers = defaultMcpHandlers,
 ) => {
   // Chat route — classifies intent and returns a Claude-generated response
   app.post('/api/chat', chatHandlers.chat);
@@ -41,6 +47,15 @@ export const getRoutes = (
   app.get('/api/alm/inventory', almHandlers.getInventory);
   app.get('/api/alm/work-orders', almHandlers.getWorkOrders);
   app.get('/api/alm/work-orders/:id', almHandlers.getWorkOrder);
+
+  // MCP server endpoints — each represents a product backend
+  // GET requests (SSE event stream) are not used in stateless mode; return 405.
+  app.get('/mcp/alm',      (_req, res) => res.status(405).end());
+  app.get('/mcp/guardium', (_req, res) => res.status(405).end());
+  app.get('/mcp/concert',  (_req, res) => res.status(405).end());
+  app.post('/mcp/alm',      mcpHandlers.alm);
+  app.post('/mcp/guardium', mcpHandlers.guardium);
+  app.post('/mcp/concert',  mcpHandlers.concert);
 
   // Sidekick session history routes
   app.get('/api/sessions', sidekickSessionHandlers.getSessions);

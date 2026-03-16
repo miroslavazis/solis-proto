@@ -8,7 +8,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { resolveIntent } from './intentService.js';
 import { generateWorkspaceConfig } from './analyzeService.js';
-import { ALM_TOOLS, executeTool } from './almQueryService.js';
+import { getTools, callTool } from './mcpClient.js';
 
 const client = new Anthropic();
 
@@ -19,11 +19,13 @@ Always begin your response with a single sentence that naturally summarizes what
 You have access to tools that query live data. Use them when the user asks factual questions about work orders, assets, technicians, locations, data security risk events, or vulnerabilities.`;
 
 /**
- * Calls Claude with tool support, handling the tool-use agentic loop.
+ * Calls Claude with MCP-sourced tools, handling the tool-use agentic loop.
+ * Tools are discovered dynamically from the configured MCP servers.
  * Resolves to the final text response once Claude reaches end_turn.
  */
 async function runWithTools(systemPrompt, userMessage) {
   const messages = [{ role: 'user', content: userMessage }];
+  const tools = await getTools();
   const MAX_ITERATIONS = 3;
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
@@ -31,7 +33,7 @@ async function runWithTools(systemPrompt, userMessage) {
       model: 'claude-haiku-4-5',
       max_tokens: 1024,
       system: systemPrompt,
-      tools: ALM_TOOLS,
+      tools,
       messages,
     });
 
@@ -44,13 +46,15 @@ async function runWithTools(systemPrompt, userMessage) {
 
     if (response.stop_reason === 'tool_use') {
       messages.push({ role: 'assistant', content: response.content });
-      const toolResults = response.content
-        .filter((b) => b.type === 'tool_use')
-        .map((b) => ({
-          type: 'tool_result',
-          tool_use_id: b.id,
-          content: JSON.stringify(executeTool(b.name, b.input)),
-        }));
+      const toolResults = await Promise.all(
+        response.content
+          .filter((b) => b.type === 'tool_use')
+          .map(async (b) => ({
+            type: 'tool_result',
+            tool_use_id: b.id,
+            content: await callTool(b.name, b.input),
+          })),
+      );
       messages.push({ role: 'user', content: toolResults });
       continue;
     }
@@ -101,4 +105,3 @@ export const getChatResponse = async (message, userRole = '') => {
 
   return { intent, responseText, workspaceConfig };
 };
-
