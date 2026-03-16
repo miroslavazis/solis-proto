@@ -9,6 +9,7 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon/react/scss/theme' as *;
 @use '@carbon/react/scss/breakpoint' as *;
+@use '@carbon/colors' as colors;
 
 // ─── Panel shell ─────────────────────────────────────────────────────────────
 
@@ -99,6 +100,25 @@
   gap: $spacing-01;
   padding-inline: $spacing-02;
   flex-shrink: 0;
+}
+
+.cs--sidekick-btn--first-load.cds--btn.cds--btn--icon-only.cds--header__action {
+  background-color: colors.$blue-60;
+  color: #fff;
+
+  svg {
+    fill: #fff;
+  }
+
+  &:hover,
+  &:focus {
+    background-color: colors.$blue-60;
+    color: #fff;
+
+    svg {
+      fill: #fff;
+    }
+  }
 }
 
 .cs--sidekick-btn--active.cds--btn--ghost {
@@ -1416,6 +1436,80 @@
     @include type-style('label-01');
 
     color: $text-secondary;
+  }
+}
+
+// ─── Sidekick coachmark ───────────────────────────────────────────────────────
+
+$cs--coachmark-bg: colors.$gray-80;
+$cs--coachmark-text: colors.$gray-10;
+$cs--coachmark-text-secondary: colors.$gray-30;
+
+.cs--coachmark {
+  position: fixed;
+  transform: translateX(-50%);
+  inline-size: min(320px, calc(100vw - #{$spacing-05}));
+  background-color: $cs--coachmark-bg;
+  border-radius: $spacing-02;
+  padding: $spacing-05;
+  z-index: 8600;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  color: $cs--coachmark-text;
+
+  &__caret {
+    position: absolute;
+    top: #{-$spacing-03};
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: $spacing-03 solid transparent;
+    border-right: $spacing-03 solid transparent;
+    border-bottom: $spacing-03 solid $cs--coachmark-bg;
+  }
+
+  &__title {
+    @include type-style('heading-02');
+
+    margin: 0 0 $spacing-05;
+    padding-inline-end: $spacing-07;
+    color: $cs--coachmark-text;
+    line-height: 1.4;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-03;
+    margin-block-start: $spacing-05;
+
+    // Ghost button needs light color on dark background
+    .cds--btn--ghost {
+      color: $cs--coachmark-text;
+
+      &:hover {
+        background-color: rgb(255 255 255 / 12%);
+        color: $cs--coachmark-text;
+      }
+    }
+  }
+
+  &__features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-04;
+
+    li {
+      @include type-style('body-compact-01');
+
+      color: $cs--coachmark-text-secondary;
+
+      strong {
+        color: $cs--coachmark-text;
+      }
+    }
   }
 }
 

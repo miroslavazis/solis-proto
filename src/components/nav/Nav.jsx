@@ -27,6 +27,7 @@ import {
 } from '@carbon/icons-react';
 import { Link as RouterLink, useLocation } from 'react-router';
 import { ProfilePanel } from '../profilePanel/ProfilePanel';
+import { SidekickCoachmark } from '../sidekick/SidekickCoachmark';
 import { SidekickPanel } from '../sidekick/SidekickPanel';
 import { SidekickProvider } from '../../context/SidekickContext';
 
@@ -39,6 +40,7 @@ export const Nav = () => {
   const [isSideNavExpanded, setIsSideNavExpanded] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSidekickOpen, setIsSidekickOpen] = useState(false);
+  const [isSidekickFirstLoad, setIsSidekickFirstLoad] = useState(true);
 
   const toggleNav = () => {
     // Reason for this implementation of state change through an updater function:
@@ -51,7 +53,13 @@ export const Nav = () => {
   };
 
   const handleSidekickToggle = () => {
+    setIsSidekickFirstLoad(false);
     setIsSidekickOpen((prev) => !prev);
+  };
+
+  const handleCoachmarkLearnMore = () => {
+    setIsSidekickFirstLoad(false);
+    setIsSidekickOpen(true);
   };
 
   return (
@@ -84,6 +92,7 @@ export const Nav = () => {
             aria-label="Sidekick"
             onClick={handleSidekickToggle}
             tooltipAlignment="end"
+            className={isSidekickFirstLoad ? 'cs--sidekick-btn--first-load' : undefined}
           >
             <MagicWand size={20} />
           </HeaderGlobalAction>
@@ -100,6 +109,11 @@ export const Nav = () => {
         </HeaderGlobalBar>
 
       </Header>
+      <SidekickCoachmark
+        open={isSidekickFirstLoad}
+        onClose={() => setIsSidekickFirstLoad(false)}
+        onLearnMore={handleCoachmarkLearnMore}
+      />
       <ProfilePanel open={isProfileOpen} />
       <SidekickProvider>
         <SidekickPanel
