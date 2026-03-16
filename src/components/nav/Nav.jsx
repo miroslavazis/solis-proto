@@ -114,7 +114,7 @@ export const Nav = () => {
         onClose={() => setIsSidekickFirstLoad(false)}
         onLearnMore={handleCoachmarkLearnMore}
       />
-      <ProfilePanel open={isProfileOpen} />
+      <ProfilePanel open={isProfileOpen} appName="watsonx.data" />
       <SidekickProvider>
         <SidekickPanel
           open={isSidekickOpen}

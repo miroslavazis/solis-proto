@@ -9,7 +9,6 @@ import { useState, useEffect, useRef } from 'react';
 import classNames from 'classnames';
 
 import {
-  Button,
   Link,
   Tab,
   TabList,
@@ -30,7 +29,7 @@ import {
   setHeaderInverse as updateHeaderInverse,
 } from '../../utils/theme';
 
-export const ProfilePanel = ({ open }) => {
+export const ProfilePanel = ({ open, appName = 'App' }) => {
   // Get initial values from cookies (single call to avoid redundant parsing)
   const initialSettings = getThemeSettings();
 
@@ -44,7 +43,9 @@ export const ProfilePanel = ({ open }) => {
     initialSettings.headerInverse,
   );
 
-  const [personalization, setPersonalization] = useState('');
+  const [personalization, setPersonalization] = useState(
+    () => localStorage.getItem('sidekick-user-role') || ''
+  );
 
   const panelRef = useRef(null);
 
@@ -67,8 +68,8 @@ export const ProfilePanel = ({ open }) => {
   };
 
   const userProfile = {
-    name: 'Anne Profile',
-    email: 'anne.profile@ibm.com',
+    name: 'Miroslav Azis',
+    email: 'miroslavazis@ibm.com',
   };
 
   return (
@@ -89,7 +90,7 @@ export const ProfilePanel = ({ open }) => {
         <div className="cs--sidekick-header">
           <TabList>
             <Tab>Global</Tab>
-            <Tab>Solis</Tab>
+            <Tab>{appName}</Tab>
           </TabList>
         </div>
 
@@ -141,13 +142,11 @@ export const ProfilePanel = ({ open }) => {
                   placeholder="e.g. I'm a site reliability engineer managing cloud infrastructure for a fintech platform…"
                   rows={4}
                   value={personalization}
-                  onChange={(e) => setPersonalization(e.target.value)}
+                  onChange={(e) => {
+                    setPersonalization(e.target.value);
+                    localStorage.setItem('sidekick-user-role', e.target.value);
+                  }}
                 />
-                <div className="cs--profile-personalization__actions">
-                  <Button kind="primary" size="sm">
-                    Save
-                  </Button>
-                </div>
               </div>
             </div>
           </TabPanel>

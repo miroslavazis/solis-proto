@@ -15,11 +15,12 @@
 
 import { datasets as almDatasets, FALLBACK_CONFIGS as almFallbacks } from './alm.js';
 import { datasets as obsDatasets, FALLBACK_CONFIGS as obsFallbacks } from './observability.js';
+import { datasets as secDatasets, FALLBACK_CONFIGS as secFallbacks } from './data-security.js';
 
-const allDatasets = [...almDatasets, ...obsDatasets];
+const allDatasets = [...almDatasets, ...obsDatasets, ...secDatasets];
 
 export const REGISTRY = Object.fromEntries(allDatasets.map((ds) => [ds.id, ds]));
 
 export const listDatasets = () => Object.values(REGISTRY);
 
-export const FALLBACK_CONFIGS = Object.assign({}, almFallbacks, obsFallbacks);
+export const FALLBACK_CONFIGS = Object.assign({}, almFallbacks, obsFallbacks, secFallbacks);

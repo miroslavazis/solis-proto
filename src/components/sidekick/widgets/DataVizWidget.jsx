@@ -16,6 +16,9 @@ import {
   TableBody,
   TableCell,
   TableContainer,
+  TableToolbar,
+  TableToolbarContent,
+  TableToolbarSearch,
 } from '@carbon/react';
 
 // ─── Bar chart renderer ───────────────────────────────────────────────────────
@@ -129,68 +132,109 @@ const MetricsRenderer = ({ dataset }) => {
 };
 
 // ─── Table renderer ───────────────────────────────────────────────────────────
-// Carbon DataTable with sortable column headers.
+// Carbon DataTable with sortable column headers, optional toolbar search, and
+// pagination scoped to the filtered+sorted result set.
+//
+// Sort strategy: all rows (filtered) are passed to <DataTable>; the render
+// prop returns them already sorted, so we slice that set for pagination.
+// This means sort and filter always operate on the full dataset, not just
+// the current page.
 
-const DataTableRenderer = ({ dataset }) => {
+const DataTableRenderer = ({ dataset, filterable = false }) => {
   const { headers, rows } = dataset;
-  const [{ page, pageSize }, setPagination] = useState({ page: 1, pageSize: 30 });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(30);
+  const [filterText, setFilterText] = useState('');
 
-  const start = (page - 1) * pageSize;
-  const visibleRows = rows.slice(start, start + pageSize);
+  // Reset to page 1 whenever the filter changes.
+  useEffect(() => { setPage(1); }, [filterText]);
+
+  // Pre-filter rows before handing them to DataTable so sort + pagination
+  // both operate on the narrowed result set.
+  const filteredRows = filterText
+    ? rows.filter((row) =>
+        row.cells
+          ? row.cells.some((cell) =>
+              String(cell.value ?? '').toLowerCase().includes(filterText.toLowerCase())
+            )
+          : Object.values(row).some((v) =>
+              String(v ?? '').toLowerCase().includes(filterText.toLowerCase())
+            )
+      )
+    : rows;
 
   return (
     <div className="cs--data-viz-table">
-      <DataTable rows={visibleRows} headers={headers} isSortable size="sm">
+      <DataTable rows={filteredRows} headers={headers} isSortable size="sm">
         {({
-          rows: tableRows,
+          rows: tableRows,   // filtered + sorted by Carbon
           headers: tableHeaders,
           getHeaderProps,
           getTableProps,
           getTableContainerProps,
-        }) => (
-          <TableContainer {...getTableContainerProps()}>
-            <Table {...getTableProps()}>
-              <TableHead>
-                <TableRow>
-                  {tableHeaders.map((header) => (
-                    <TableHeader
-                      key={header.key}
-                      {...getHeaderProps({ header })}
-                    >
-                      {header.header}
-                    </TableHeader>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {tableRows.map((row) => (
-                  <TableRow key={row.id}>
-                    {row.cells.map((cell) => (
-                      <TableCell key={cell.id}>{cell.value}</TableCell>
+        }) => {
+          const start = (page - 1) * pageSize;
+          const visibleRows = tableRows.slice(start, start + pageSize);
+
+          return (
+            <TableContainer {...getTableContainerProps()}>
+              {filterable && (
+                <TableToolbar>
+                  <TableToolbarContent>
+                    <TableToolbarSearch
+                      placeholder="Filter rows…"
+                      persistent
+                      value={filterText}
+                      onChange={(e) => setFilterText(e.target.value)}
+                    />
+                  </TableToolbarContent>
+                </TableToolbar>
+              )}
+              <Table {...getTableProps()}>
+                <TableHead>
+                  <TableRow>
+                    {tableHeaders.map((header) => (
+                      <TableHeader
+                        key={header.key}
+                        {...getHeaderProps({ header })}
+                      >
+                        {header.header}
+                      </TableHeader>
                     ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
+                </TableHead>
+                <TableBody>
+                  {visibleRows.map((row) => (
+                    <TableRow key={row.id}>
+                      {row.cells.map((cell) => (
+                        <TableCell key={cell.id}>{cell.value}</TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              {tableRows.length > pageSize && (
+                <Pagination
+                  pageSizes={[30, 50]}
+                  totalItems={tableRows.length}
+                  page={page}
+                  pageSize={pageSize}
+                  onChange={({ page: p, pageSize: ps }) => {
+                    setPage(p);
+                    setPageSize(ps);
+                  }}
+                />
+              )}
+            </TableContainer>
+          );
+        }}
       </DataTable>
-      {rows.length > pageSize && (
-        <Pagination
-          pageSizes={[30, 50]}
-          totalItems={rows.length}
-          page={page}
-          pageSize={pageSize}
-          onChange={({ page: p, pageSize: ps }) =>
-            setPagination({ page: p, pageSize: ps })
-          }
-        />
-      )}
     </div>
   );
 };
 
 // ─── Renderer dispatch map ─────────────────────────────────────────────────────
+// Only DataTableRenderer accepts filterable; other renderers ignore extra props.
 
 const RENDERERS = {
   table: DataTableRenderer,
@@ -207,8 +251,11 @@ const RENDERERS = {
  * shape as determined by the backend service.
  *
  * Config shape: { title: string, datasetId: string, priority: number }
+ *
+ * @param {boolean} [filterable=false] - When true, renders a toolbar search bar
+ *   above table-type datasets so rows can be filtered by any column value.
  */
-export const DataVizWidget = ({ config }) => {
+export const DataVizWidget = ({ config, filterable = false }) => {
   const { title, datasetId } = config;
   const [dataset, setDataset] = useState(null);
   const [error, setError] = useState(null);
@@ -247,7 +294,7 @@ export const DataVizWidget = ({ config }) => {
         <InlineLoading description="Loading data…" />
       )}
 
-      {dataset && Renderer && <Renderer dataset={dataset} />}
+      {dataset && Renderer && <Renderer dataset={dataset} filterable={filterable} />}
     </div>
   );
 };
