@@ -232,6 +232,18 @@
   font-weight: 600;
 }
 
+.cs--sessions-panel__new {
+  flex-shrink: 0;
+  padding: $spacing-03 $spacing-03;
+  border-block-start: 1px solid $border-subtle-01;
+
+  .cds--btn {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    justify-content: flex-start;
+  }
+}
+
 .cs--sessions-panel__search {
   flex-shrink: 0;
   border-block-end: 1px solid $border-subtle-01;
@@ -618,6 +630,91 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+// ─── Empty state / conversation starters ─────────────────────────────────────
+
+.cs--chat-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-07;
+  padding: $spacing-07 $spacing-05;
+}
+
+.cs--chat-empty-state__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-04;
+  text-align: center;
+}
+
+.cs--chat-empty-state__icon {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6929c4, #1192e8);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.6875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs--chat-empty-state__greeting {
+  @include type-style('heading-compact-01');
+
+  color: $text-primary;
+}
+
+.cs--chat-starters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-04;
+  inline-size: 100%;
+  max-inline-size: 360px;
+}
+
+.cs--chat-starter-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-02;
+  padding: $spacing-04 $spacing-05;
+  background-color: $layer;
+  border: 1px solid $border-subtle-01;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 70ms ease;
+
+  &:hover {
+    background-color: $layer-hover;
+  }
+
+  &:active {
+    background-color: $layer-active;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+}
+
+.cs--chat-starter-card__title {
+  @include type-style('label-01');
+
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.cs--chat-starter-card__prompt {
+  @include type-style('helper-text-01');
+
+  color: $text-secondary;
 }
 
 .cs--chat-thread {
@@ -1385,6 +1482,20 @@
 
   .cds--data-table {
     min-inline-size: unset;
+  }
+
+  // Toolbar search: restore side padding so the search field aligns with card
+  // content, and pin to the container width (no horizontal scroll).
+  .cds--toolbar-content {
+    padding-inline: $spacing-05;
+  }
+
+  .cds--table-toolbar {
+    position: sticky;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    min-inline-size: unset;
+    overflow: hidden;
   }
 }
 

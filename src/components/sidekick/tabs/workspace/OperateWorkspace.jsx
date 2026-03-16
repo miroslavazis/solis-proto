@@ -28,7 +28,10 @@ export const OperateWorkspace = ({ workspaceConfig }) => {
         </div>
       )}
       <div className="cs--operate-primary">
-        <DataVizWidget config={{ title: primary.title, datasetId: primary.datasetId }} />
+        <DataVizWidget
+          config={{ title: primary.title, datasetId: primary.datasetId }}
+          filterable
+        />
       </div>
     </div>
   );

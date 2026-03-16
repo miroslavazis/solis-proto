@@ -6,8 +6,8 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Search } from '@carbon/react';
-import { TrashCan, RecentlyViewed, ArrowLeft } from '@carbon/icons-react';
+import { Button, Search } from '@carbon/react';
+import { Add, TrashCan, RecentlyViewed, ArrowLeft } from '@carbon/icons-react';
 import { getSessions, getSession, deleteSession } from '../../../api/sidekickSessions';
 import { useSidekick } from '../../../context/SidekickContext';
 
@@ -43,7 +43,7 @@ const groupSessions = (sessions) => {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export const SessionsPanel = ({ onClose, hideHeader }) => {
-  const { sessionId, setSessionId, setMessages, setWorkspaceTabs, setActiveWorkspaceIndex } = useSidekick();
+  const { sessionId, setSessionId, setMessages, setWorkspaceTabs, setActiveWorkspaceIndex, newSession } = useSidekick();
 
   const [allSessions, setAllSessions] = useState([]);
   const [query, setQuery] = useState('');
@@ -108,6 +108,17 @@ export const SessionsPanel = ({ onClose, hideHeader }) => {
           onChange={(e) => setQuery(e.target.value)}
           onClear={() => setQuery('')}
         />
+      </div>
+
+      <div className="cs--sessions-panel__new">
+        <Button
+          kind="primary"
+          size="sm"
+          renderIcon={Add}
+          onClick={() => { newSession(); onClose?.(); }}
+        >
+          New chat
+        </Button>
       </div>
 
       <div className="cs--sessions-panel__list">

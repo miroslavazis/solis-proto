@@ -6,7 +6,6 @@
  */
 
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import { INITIAL_MESSAGES } from '../components/sidekick/mockData';
 import { sendChatMessage } from '../api/chat';
 import {
   createSession,
@@ -42,7 +41,7 @@ const SidekickContext = createContext(null);
 export const SidekickProvider = ({ children }) => {
   const [sessionId, setSessionId] = useState(null);
   const [userIntent, setUserIntent] = useState(null);
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [workspaceTabs, setWorkspaceTabs] = useState([]);
@@ -76,7 +75,8 @@ export const SidekickProvider = ({ children }) => {
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
     try {
-      const { intent, message: assistantMessage, workspaceConfig } = await sendChatMessage(text);
+      const userRole = localStorage.getItem('sidekick-user-role') || '';
+      const { intent, message: assistantMessage, workspaceConfig } = await sendChatMessage(text, userRole);
       setUserIntent(intent);
 
       // Build the tabs array for persistence before React commits the state
@@ -141,6 +141,14 @@ export const SidekickProvider = ({ children }) => {
     return () => clearTimeout(timer);
   }, [workspaceTabs, sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const newSession = () => {
+    setSessionId(null);
+    setMessages([]);
+    setWorkspaceTabs([]);
+    setActiveWorkspaceIndex(0);
+    setUserIntent(null);
+  };
+
   const removeWorkspaceTab = (id) => {
     const removedIdx = workspaceTabs.findIndex((t) => t.id === id) + 1;
     setWorkspaceTabs((prev) => prev.filter((t) => t.id !== id));
@@ -171,6 +179,7 @@ export const SidekickProvider = ({ children }) => {
         addWorkspaceTab,
         removeWorkspaceTab,
         updateWorkspaceState,
+        newSession,
         sendMessage,
       }}
     >

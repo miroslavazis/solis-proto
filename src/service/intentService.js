@@ -53,6 +53,10 @@ const DOMAIN_OBJECTS = [
   'Integration',
   // App Observability (Concert)
   'Application',
+  // Data Security (Guardium)
+  'Vulnerability',
+  'Risk Event',
+  'Data Store',
 ];
 
 const SYSTEM_PROMPT = `You are an intent classifier for an asset lifecycle management system.
@@ -96,6 +100,11 @@ Examples:
 - "Show me my applications" → {"verb": "Operate", "noun": "Application"}
 - "List all applications" → {"verb": "Operate", "noun": "Application"}
 - "What applications do I have?" → {"verb": "Operate", "noun": "Application"}
+- "Show me vulnerabilities on my data stores" → {"verb": "Operate", "noun": "Vulnerability"}
+- "List vulnerabilities" → {"verb": "Operate", "noun": "Vulnerability"}
+- "Show me risk events" → {"verb": "Operate", "noun": "Risk Event"}
+- "What are the open risk events?" → {"verb": "Operate", "noun": "Risk Event"}
+- "Show me data store vulnerabilities" → {"verb": "Operate", "noun": "Vulnerability"}
 - "hello" → {"verb": null, "noun": null}`;
 
 const client = new Anthropic();

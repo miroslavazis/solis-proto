@@ -9,9 +9,33 @@ import { useRef, useEffect } from 'react';
 import { ChatMessage } from '../chat/ChatMessage';
 import { useSidekick } from '../../../context/SidekickContext';
 
+const CONVERSATION_STARTERS = [
+  {
+    title: 'Learn what actions you can take',
+    prompt: 'Which tools and actions do I have access to right now?',
+  },
+  {
+    title: 'Search documentation',
+    prompt: 'Tell me more about this product and what it can do.',
+  },
+  {
+    title: 'Get guidance',
+    prompt: 'Show me how to create a new Presto engine',
+  },
+  {
+    title: 'Try an action with Guardium',
+    prompt: 'Show me vulnerabilities on my data stores',
+  },
+  {
+    title: 'Try an action with webmethods Hybrid Integration',
+    prompt: 'Create an application integration into my bucket',
+  },
+];
+
 export const AssistantTab = () => {
   const threadRef = useRef(null);
-  const { messages, isLoading } = useSidekick();
+  const { messages, isLoading, sendMessage } = useSidekick();
+  const isEmpty = messages.length === 0 && !isLoading;
 
   // Auto-scroll to the latest message
   useEffect(() => {
@@ -22,28 +46,55 @@ export const AssistantTab = () => {
 
   return (
     <div className="cs--assistant-tab">
-      <div
-        ref={threadRef}
-        className="cs--chat-thread"
-        role="log"
-        aria-live="polite"
-        aria-label="Conversation thread"
-      >
-        {messages.map((msg) => (
-          <ChatMessage key={msg.id} message={msg} />
-        ))}
-
-        {isLoading && (
-          <div className="cs--chat-typing" aria-label="Assistant is typing">
-            <div className="cs--typing-dots" aria-hidden="true">
-              <span className="cs--typing-dot" />
-              <span className="cs--typing-dot" />
-              <span className="cs--typing-dot" />
+      {isEmpty ? (
+        <div className="cs--chat-empty-state">
+          <div className="cs--chat-empty-state__header">
+            <div className="cs--chat-empty-state__icon" aria-hidden="true">
+              wx
             </div>
-            <span className="cs--chat-typing__label">Thinking…</span>
+            <p className="cs--chat-empty-state__greeting">
+              How can I help you today?
+            </p>
           </div>
-        )}
-      </div>
+          <div className="cs--chat-starters" role="list">
+            {CONVERSATION_STARTERS.map(({ title, prompt }) => (
+              <button
+                key={title}
+                type="button"
+                className="cs--chat-starter-card"
+                role="listitem"
+                onClick={() => sendMessage(prompt)}
+              >
+                <span className="cs--chat-starter-card__title">{title}</span>
+                <span className="cs--chat-starter-card__prompt">{prompt}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div
+          ref={threadRef}
+          className="cs--chat-thread"
+          role="log"
+          aria-live="polite"
+          aria-label="Conversation thread"
+        >
+          {messages.map((msg) => (
+            <ChatMessage key={msg.id} message={msg} />
+          ))}
+
+          {isLoading && (
+            <div className="cs--chat-typing" aria-label="Assistant is typing">
+              <div className="cs--typing-dots" aria-hidden="true">
+                <span className="cs--typing-dot" />
+                <span className="cs--typing-dot" />
+                <span className="cs--typing-dot" />
+              </div>
+              <span className="cs--chat-typing__label">Thinking…</span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
