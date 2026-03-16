@@ -44,7 +44,7 @@ export const ProfilePanel = ({ open, appName = 'App' }) => {
   );
 
   const [personalization, setPersonalization] = useState(
-    () => localStorage.getItem('sidekick-user-role') || ''
+    () => (typeof window !== 'undefined' ? localStorage.getItem('sidekick-user-role') || '' : '')
   );
 
   const panelRef = useRef(null);

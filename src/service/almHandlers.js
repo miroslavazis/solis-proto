@@ -556,7 +556,7 @@ const assetMap = Object.fromEntries(assets.map((a) => [a.asset_id, a]));
 const techMap = Object.fromEntries(technicians.map((t) => [t.technician_id, t]));
 const partMap = Object.fromEntries(parts.map((p) => [p.part_id, p]));
 
-// ─── Raw Data Export (for almQueryService) ────────────────────────────────────
+// ─── Raw Data Export (for MCP server) ────────────────────────────────────────
 
 export const ALM_DB = {
   locations, assemblyLines, assets, technicians, suppliers, parts,
