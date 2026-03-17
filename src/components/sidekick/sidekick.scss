@@ -421,7 +421,7 @@
 
 .cs--sidekick-widget {
   background-color: $layer;
-  border: 1px solid $border-subtle-01;
+  border-radius: 15px;
   padding: $spacing-05;
 }
 
@@ -458,8 +458,7 @@
 
 // Optimization widget – slightly elevated visual treatment
 .cs--optimization-widget {
-  background-color: $layer-02;
-  border-color: $border-subtle-02;
+  overflow: hidden;
 
   .cs--sidekick-widget__body {
     margin-block-end: 0;
@@ -498,6 +497,7 @@
   border-block-start: 1px solid $border-subtle-01;
   margin-block-start: $spacing-05;
   margin-inline: #{-$spacing-05};
+  margin-block-end: #{-$spacing-05};
 
   > * {
     flex: 1;
@@ -607,8 +607,6 @@
   grid-template-columns: 1fr 1fr;
   gap: $spacing-03;
   margin-block: $spacing-03 $spacing-05;
-  padding-block-end: $spacing-04;
-  border-block-end: 1px solid $border-subtle-01;
 }
 
 .cs--vuln-metric__label {
