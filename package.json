@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
+    "@carbon-labs/ai-chat": "^0.29.0",
     "@carbon-labs/react-theme-settings": "^0.21.0",
     "@carbon/ibm-products": "^2.74.0",
     "@carbon/react": "^1.73.0",
