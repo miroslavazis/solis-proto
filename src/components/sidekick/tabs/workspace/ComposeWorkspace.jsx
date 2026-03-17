@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useReducer, useRef, useState, useEffect, useCallback } from 'react';
+import { useReducer, useRef, useState, useEffect, useCallback, useImperativeHandle } from 'react';
 import { Button, Search, Tag, TextInput, TextArea, Toggle } from '@carbon/react';
 import { Close, TrashCan, Undo, Redo, Edit, PlayFilledAlt, ArrowLeft } from '@carbon/icons-react';
 import { CONNECTORS, POPULAR_CONNECTORS, CONNECTOR_CATEGORIES } from '../../config/connectors.js';
@@ -130,6 +130,21 @@ function reducer(state, { type, payload }) {
         past: [...state.past, snap(state)],
         future: [],
         connecting: null,
+        edges: [...state.edges, { id: `edge-${Date.now()}`, fromNodeId, toNodeId }],
+      };
+    }
+
+    case 'ADD_EDGE_DIRECT': {
+      const { fromNodeId, toNodeId } = payload;
+      if (fromNodeId === toNodeId) return state;
+      const alreadyExists = state.edges.some(
+        e => e.fromNodeId === fromNodeId && e.toNodeId === toNodeId
+      );
+      if (alreadyExists) return state;
+      return {
+        ...state,
+        past: [...state.past, snap(state)],
+        future: [],
         edges: [...state.edges, { id: `edge-${Date.now()}`, fromNodeId, toNodeId }],
       };
     }
@@ -607,7 +622,7 @@ function ComposeToolbar({ state, dispatch }) {
 // ─── ComposeWorkspace ─────────────────────────────────────────────────────────
 
 export const ComposeWorkspace = ({ tabId }) => {
-  const { workspaceTabs, updateWorkspaceState } = useSidekick();
+  const { workspaceTabs, updateWorkspaceState, registerWorkspace, unregisterWorkspace } = useSidekick();
 
   // Fallback chain: module cache (fast within-session nav) → saved session
   // state (cross-session restore) → blank initial state.
@@ -639,6 +654,48 @@ export const ComposeWorkspace = ({ tabId }) => {
     }, 800);
     return () => clearTimeout(timer);
   }, [state, tabId, updateWorkspaceState]);
+
+  // ── Workspace imperative handle (lets the assistant drive the canvas) ─────
+  const selfRef = useRef(null);
+  useImperativeHandle(selfRef, () => ({
+    getState: () => ({
+      type: 'Compose',
+      nodes: state.nodes.map(n => ({ id: n.id, label: n.label, connectorId: n.type })),
+      edges: state.edges.map(e => ({ fromNodeId: e.fromNodeId, toNodeId: e.toNodeId })),
+    }),
+    applyActions: (actions) => {
+      const tempIdMap = {};
+      let nodeIndex = state.nodes.length;
+      for (const action of actions) {
+        if (action.type === 'ADD_NODE') {
+          const connector = CONNECTORS.find(c => c.id === action.connectorId);
+          if (!connector) continue;
+          // Generate a unique ID by putting it AFTER the connector spread so it wins
+          const nodeId = `node-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+          const x = 80 + (nodeIndex % 4) * 240;
+          const y = 60 + Math.floor(nodeIndex / 4) * 120;
+          dispatch({
+            type: 'ADD_NODE',
+            payload: { ...connector, id: nodeId, label: action.label ?? connector.label, x, y },
+          });
+          if (action.tempId) tempIdMap[action.tempId] = nodeId;
+          nodeIndex++;
+        } else if (action.type === 'ADD_EDGE') {
+          const fromNodeId = tempIdMap[action.fromTempId] ?? action.fromNodeId;
+          const toNodeId = tempIdMap[action.toTempId] ?? action.toNodeId;
+          if (fromNodeId && toNodeId) {
+            dispatch({ type: 'ADD_EDGE_DIRECT', payload: { fromNodeId, toNodeId } });
+          }
+        }
+      }
+    },
+  }), [state.nodes, state.edges]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    registerWorkspace(tabId, selfRef);
+    return () => unregisterWorkspace(tabId);
+  }, [tabId, registerWorkspace, unregisterWorkspace]);
+
   const [paletteFilter, setPaletteFilter] = useState('');
 
   const canvasRef    = useRef(null);

@@ -20,14 +20,18 @@ import { getChatResponse } from './chatService.js';
  * `workspaceConfig` is only populated when intent.verb === 'Analyze'.
  */
 export const chat = async (req, res) => {
-  const { message, userRole } = req.body;
+  const { message, userRole, workspaceContext } = req.body;
 
   if (!message || typeof message !== 'string') {
     return res.status(400).json({ message: 'Missing or invalid "message" field' });
   }
 
   try {
-    const { intent, responseText, workspaceConfig } = await getChatResponse(message, userRole);
+    const { intent, responseText, workspaceConfig, workspaceActions } = await getChatResponse(
+      message,
+      userRole,
+      workspaceContext ?? null,
+    );
 
     return res.json({
       intent,
@@ -38,6 +42,7 @@ export const chat = async (req, res) => {
         segments: [{ type: 'paragraph', text: responseText }],
       },
       workspaceConfig,
+      workspaceActions,
     });
   } catch (error) {
     console.error('Chat error:', error);

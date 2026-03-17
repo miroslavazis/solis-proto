@@ -146,6 +146,12 @@
     display: flex;
     flex-direction: column;
     gap: $spacing-03;
+
+    // Prevent flex from shrinking widget cards — they must keep their natural
+    // height so the container scrolls rather than squashing the content.
+    > * {
+      flex-shrink: 0;
+    }
   }
 }
 
