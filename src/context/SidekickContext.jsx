@@ -50,6 +50,27 @@ export const SidekickProvider = ({ children }) => {
   // 0 = Overview tab, 1 = Assistant tab (non-maximized panel)
   const [activePanelTab, setActivePanelTab] = useState(0);
 
+  // ── Workspace ref registry ─────────────────────────────────────────────────
+  // Each mounted workspace component registers its imperative handle here so
+  // sendMessage can read live state and execute returned canvas actions.
+  const workspaceRefs = useRef({});
+
+  const registerWorkspace = useCallback((tabId, ref) => {
+    workspaceRefs.current[tabId] = ref;
+  }, []);
+
+  const unregisterWorkspace = useCallback((tabId) => {
+    delete workspaceRefs.current[tabId];
+  }, []);
+
+  // Returns the current canvas state of the active workspace (if any).
+  const getActiveWorkspaceContext = useCallback(() => {
+    const activeTabId = workspaceTabs[activeWorkspaceIndex - 1]?.id;
+    if (!activeTabId) return null;
+    const ref = workspaceRefs.current[activeTabId];
+    return ref?.current ? ref.current.getState() : null;
+  }, [workspaceTabs, activeWorkspaceIndex]);
+
   // Returns the new tab so callers can use it synchronously before React
   // commits the state update (avoids stale-closure reads in sendMessage).
   const addWorkspaceTab = (intent, workspaceConfig = null) => {
@@ -78,13 +99,16 @@ export const SidekickProvider = ({ children }) => {
     setIsLoading(true);
     try {
       const userRole = localStorage.getItem('sidekick-user-role') || '';
-      const { intent, message: assistantMessage, workspaceConfig } = await sendChatMessage(text, userRole);
+      const workspaceContext = getActiveWorkspaceContext();
+      const { intent, message: assistantMessage, workspaceConfig, workspaceActions } = await sendChatMessage(text, userRole, workspaceContext);
       setUserIntent(intent);
 
       // Build the tabs array for persistence before React commits the state
       // update — addWorkspaceTab returns the new tab synchronously.
+      // Skip opening a new workspace if Claude instead chose to apply canvas
+      // actions to the already-active workspace.
       let currentTabs = workspaceTabs;
-      if (intent.verb) {
+      if (intent.verb && !workspaceActions?.length) {
         const newTab = addWorkspaceTab(intent, workspaceConfig ?? null);
         if (newTab) currentTabs = [...workspaceTabs, newTab];
       }
@@ -99,6 +123,15 @@ export const SidekickProvider = ({ children }) => {
         }),
       };
       setMessages((prev) => [...prev, fullAssistantMessage]);
+
+      // Execute any workspace actions the assistant requested
+      if (workspaceActions?.length) {
+        const activeTabId = workspaceTabs[activeWorkspaceIndex - 1]?.id;
+        const ref = activeTabId ? workspaceRefs.current[activeTabId] : null;
+        if (ref?.current?.applyActions) {
+          ref.current.applyActions(workspaceActions);
+        }
+      }
 
       // Session persistence — capture the full updated messages inline to
       // avoid a stale-closure read of the `messages` state variable.
@@ -183,6 +216,8 @@ export const SidekickProvider = ({ children }) => {
         addWorkspaceTab,
         removeWorkspaceTab,
         updateWorkspaceState,
+        registerWorkspace,
+        unregisterWorkspace,
         newSession,
         sendMessage,
       }}

@@ -5,7 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { useRef, useEffect, useImperativeHandle } from 'react';
 import { DataVizWidget } from '../../widgets/DataVizWidget';
+import { useSidekick } from '../../../../context/SidekickContext';
 
 const OperateWorkspaceFallback = () => (
   <div className="cs--workspace cs--analyze-placeholder">
@@ -13,7 +15,23 @@ const OperateWorkspaceFallback = () => (
   </div>
 );
 
-export const OperateWorkspace = ({ workspaceConfig }) => {
+export const OperateWorkspace = ({ tabId, workspaceConfig }) => {
+  const { registerWorkspace, unregisterWorkspace } = useSidekick();
+
+  const selfRef = useRef(null);
+  useImperativeHandle(selfRef, () => ({
+    getState: () => ({
+      type: 'Operate',
+      datasets: workspaceConfig?.map(w => w.datasetId) ?? [],
+    }),
+  }), [workspaceConfig]);
+
+  useEffect(() => {
+    if (!tabId) return;
+    registerWorkspace(tabId, selfRef);
+    return () => unregisterWorkspace(tabId);
+  }, [tabId, registerWorkspace, unregisterWorkspace]);
+
   if (!workspaceConfig?.length) return <OperateWorkspaceFallback />;
 
   const [primary, ...secondary] = workspaceConfig;
