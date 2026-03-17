@@ -47,6 +47,8 @@ export const SidekickProvider = ({ children }) => {
   const [workspaceTabs, setWorkspaceTabs] = useState([]);
   // 0 = Overview, 1..n = workspace tabs
   const [activeWorkspaceIndex, setActiveWorkspaceIndex] = useState(0);
+  // 0 = Overview tab, 1 = Assistant tab (non-maximized panel)
+  const [activePanelTab, setActivePanelTab] = useState(0);
 
   // Returns the new tab so callers can use it synchronously before React
   // commits the state update (avoids stale-closure reads in sendMessage).
@@ -176,6 +178,8 @@ export const SidekickProvider = ({ children }) => {
         setWorkspaceTabs,
         activeWorkspaceIndex,
         setActiveWorkspaceIndex,
+        activePanelTab,
+        setActivePanelTab,
         addWorkspaceTab,
         removeWorkspaceTab,
         updateWorkspaceState,

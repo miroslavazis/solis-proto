@@ -34,6 +34,7 @@ export const chat = async (req, res) => {
       message: {
         role: 'assistant',
         name: 'watsonx',
+        rawText: responseText,
         segments: [{ type: 'paragraph', text: responseText }],
       },
       workspaceConfig,

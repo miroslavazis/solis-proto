@@ -20,7 +20,6 @@ import { SidekickHeader } from './SidekickHeader';
 import { OverviewTab } from './tabs/OverviewTab';
 import { AssistantTab } from './tabs/AssistantTab';
 import { WorkspaceTab } from './tabs/WorkspaceTab';
-import { ChatInput } from './chat/ChatInput';
 import { SessionsPanel } from './sessions/SessionsPanel';
 import { useSidekick } from '../../context/SidekickContext';
 
@@ -28,15 +27,13 @@ export const SidekickPanel = ({ open, onClose }) => {
   const {
     isMaximized,
     setIsMaximized,
-    isLoading,
     workspaceTabs,
     activeWorkspaceIndex,
     setActiveWorkspaceIndex,
+    activePanelTab,
+    setActivePanelTab,
     removeWorkspaceTab,
-    sendMessage,
   } = useSidekick();
-
-  const [activePanelTab, setActivePanelTab] = useState(0);
   const [showSessions, setShowSessions] = useState(false);
   const panelRef = useRef(null);
 
@@ -160,7 +157,6 @@ export const SidekickPanel = ({ open, onClose }) => {
                 </TabPanel>
               </TabPanels>
             </Tabs>
-            <ChatInput onSend={sendMessage} disabled={isLoading} />
           </div>
         </div>
       ) : (
@@ -191,14 +187,6 @@ export const SidekickPanel = ({ open, onClose }) => {
           {showSessions && (
             <SessionsPanel hideHeader onClose={() => setShowSessions(false)} />
           )}
-          <ChatInput
-            onSend={(text) => {
-              setShowSessions(false);
-              setActivePanelTab(1);
-              sendMessage(text);
-            }}
-            disabled={isLoading}
-          />
         </>
       )}
 
