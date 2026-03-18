@@ -47,6 +47,10 @@ export const ProfilePanel = ({ open, appName = 'App' }) => {
     () => (typeof window !== 'undefined' ? localStorage.getItem('sidekick-user-role') || '' : '')
   );
 
+  const [companyContext, setCompanyContext] = useState(
+    () => (typeof window !== 'undefined' ? localStorage.getItem('sidekick-company-context') || '' : '')
+  );
+
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -145,6 +149,27 @@ export const ProfilePanel = ({ open, appName = 'App' }) => {
                   onChange={(e) => {
                     setPersonalization(e.target.value);
                     localStorage.setItem('sidekick-user-role', e.target.value);
+                  }}
+                />
+              </div>
+
+              <div className="cs--sidekick-widget cs--profile-personalization">
+                <div className="cs--sidekick-widget__header">
+                  <h3 className="cs--sidekick-widget__title">About your company</h3>
+                </div>
+                <p className="cs--sidekick-widget__body">
+                  Describe your company, industry, and products. This helps the
+                  assistant give more relevant, business-specific answers.
+                </p>
+                <TextArea
+                  id="profile-company-context"
+                  labelText=""
+                  placeholder="e.g. We're a mid-size manufacturing company producing carbon bicycle frames, using IBM Maximo across 3 sites…"
+                  rows={4}
+                  value={companyContext}
+                  onChange={(e) => {
+                    setCompanyContext(e.target.value);
+                    localStorage.setItem('sidekick-company-context', e.target.value);
                   }}
                 />
               </div>

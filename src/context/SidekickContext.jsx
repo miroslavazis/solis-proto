@@ -99,8 +99,9 @@ export const SidekickProvider = ({ children }) => {
     setIsLoading(true);
     try {
       const userRole = localStorage.getItem('sidekick-user-role') || '';
+      const companyContext = localStorage.getItem('sidekick-company-context') || '';
       const workspaceContext = getActiveWorkspaceContext();
-      const { intent, message: assistantMessage, workspaceConfig, workspaceActions } = await sendChatMessage(text, userRole, workspaceContext);
+      const { intent, message: assistantMessage, workspaceConfig, workspaceActions } = await sendChatMessage(text, userRole, workspaceContext, companyContext);
       setUserIntent(intent);
 
       // Build the tabs array for persistence before React commits the state

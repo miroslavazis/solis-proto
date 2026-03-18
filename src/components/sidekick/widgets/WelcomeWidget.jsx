@@ -8,6 +8,10 @@
 import { useState, useEffect } from 'react';
 import { InlineLoading } from '@carbon/react';
 
+// Module-level cache — persists for the lifetime of the page, survives
+// component unmount/remount cycles (sidekick open/close).
+let cachedBriefing = null;
+
 const BriefingSection = ({ label, items }) => (
   <div className="cs--welcome-widget__column">
     <p className="cs--welcome-widget__section-label">{label}</p>
@@ -21,13 +25,27 @@ const BriefingSection = ({ label, items }) => (
 
 export const WelcomeWidget = ({ config }) => {
   const { userName } = config;
-  const [briefing, setBriefing] = useState(null);
+  const [briefing, setBriefing] = useState(cachedBriefing);
 
   useEffect(() => {
-    fetch('/api/welcome-summary')
+    if (cachedBriefing) return;
+    fetch('/api/welcome-summary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userRole: localStorage.getItem('sidekick-user-role') || '',
+        companyContext: localStorage.getItem('sidekick-company-context') || '',
+      }),
+    })
       .then((res) => res.json())
-      .then((data) => setBriefing(data.summary))
-      .catch(() => setBriefing(null));
+      .then((data) => {
+        cachedBriefing = data.summary;
+        setBriefing(data.summary);
+      })
+      .catch((err) => {
+        console.error('Welcome summary failed:', err);
+        setBriefing(null);
+      });
   }, []);
 
   return (

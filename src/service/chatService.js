@@ -12,11 +12,11 @@ import { getTools, callTool } from './mcpClient.js';
 
 const client = new Anthropic();
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant for an asset lifecycle management system called Solis.
+const SYSTEM_PROMPT = `You are a helpful cross-product AI assistant for IBM products, able to help users with a wide range of tasks and questions with their IBM products.
 
 Always begin your response with a single sentence that naturally summarizes what you think the user is trying to do — written in plain language, not using the raw intent labels. Use phrasing like "It sounds like you want to..." or "It looks like you're trying to..." based on the detected intent provided in the context below. Then follow with a concise, helpful reply. Keep the full response to 2–4 sentences unless more detail is clearly needed.
 
-You have access to tools that query live data. Use them when the user asks factual questions about work orders, assets, technicians, locations, data security risk events, or vulnerabilities.`;
+You have access to tools that query live data. Use them when the user asks factual questions about work orders, assets, technicians, locations, data security risk events, or vulnerabilities, and more. For example, if the user asks "What are my open work orders?", you can use the "get_work_orders" tool to get the list of open work orders. If you do not have the information, pretend for now that the user does not have authorization to access the information.`;
 
 // ── Virtual tool: canvas manipulation ─────────────────────────────────────────
 // This tool is intercepted client-side and never forwarded to a real backend.
@@ -195,7 +195,7 @@ async function runWithTools(systemPrompt, userMessage, virtualTools = []) {
  *   workspaceActions: Array|null
  * }>}
  */
-export const getChatResponse = async (message, userRole = '', workspaceContext = null) => {
+export const getChatResponse = async (message, userRole = '', workspaceContext = null, companyContext = '') => {
   // Step 1: Classify intent
   const intent = await resolveIntent(message);
 
@@ -205,6 +205,7 @@ export const getChatResponse = async (message, userRole = '', workspaceContext =
     : 'No specific intent could be classified from this message.';
 
   const roleContext = userRole ? `\n\nUser context: ${userRole}` : '';
+  const companyCtx = companyContext ? `\n\nCompany context: ${companyContext}` : '';
 
   // Step 3: Attach workspace context and virtual tools for Compose canvases
   const virtualTools = [];
@@ -214,7 +215,7 @@ export const getChatResponse = async (message, userRole = '', workspaceContext =
     virtualTools.push(APPLY_WORKSPACE_ACTIONS_TOOL);
   }
 
-  const systemPrompt = `${SYSTEM_PROMPT}${roleContext}\n\nIntent context: ${intentContext}${wsContext}`;
+  const systemPrompt = `${SYSTEM_PROMPT}${roleContext}${companyCtx}\n\nIntent context: ${intentContext}${wsContext}`;
 
   // Step 4: Generate chat response and (if Operate) workspace config in parallel
   const [{ text: responseText, virtualToolCalls }, workspaceConfig] = await Promise.all([
