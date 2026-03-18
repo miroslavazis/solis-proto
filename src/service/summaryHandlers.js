@@ -9,7 +9,8 @@ import { getWelcomeSummary } from './summaryService.js';
 
 export const getSummary = async (req, res) => {
   try {
-    const summary = await getWelcomeSummary();
+    const { userRole = '', companyContext = '' } = req.body ?? {};
+    const summary = await getWelcomeSummary(userRole, companyContext);
     res.json({ summary });
   } catch (err) {
     console.error('Welcome summary error:', err);

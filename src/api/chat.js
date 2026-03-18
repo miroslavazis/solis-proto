@@ -15,11 +15,11 @@
  *   message: { role: string, name: string, segments: Array }
  * }>}
  */
-export const sendChatMessage = async (message, userRole = '', workspaceContext = null) => {
+export const sendChatMessage = async (message, userRole = '', workspaceContext = null, companyContext = '') => {
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, userRole, ...(workspaceContext ? { workspaceContext } : {}) }),
+    body: JSON.stringify({ message, userRole, companyContext, ...(workspaceContext ? { workspaceContext } : {}) }),
   });
 
   if (!response.ok) {

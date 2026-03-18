@@ -169,7 +169,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-inline-end: 1px solid $border-subtle-01;
 }
 
 .cs--maximized-overview {
@@ -177,7 +176,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-inline-end: 1px solid $border-subtle-01;
 
   > .cds--tabs {
     flex: 1;
@@ -362,6 +360,7 @@
 .cs--sidekick-widget.cs--welcome-widget {
   border: none;
   background-color: transparent;
+  box-shadow: none;
 
   .cs--welcome-widget__heading {
     @include type-style('heading-05');
@@ -407,7 +406,7 @@
     padding-left: $spacing-05;
 
     li {
-      margin-bottom: $spacing-02;
+      margin-bottom: $spacing-04;
 
       &:last-child {
         margin-bottom: 0;
@@ -429,6 +428,7 @@
   background-color: $layer;
   border-radius: 15px;
   padding: $spacing-05;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .cs--sidekick-widget__header {
@@ -795,10 +795,21 @@
 .cs--chat-input-bar {
   display: flex;
   align-items: flex-end;
-  gap: $spacing-03;
-  padding: $spacing-04 $spacing-05;
-  border-block-start: 1px solid $border-subtle-01;
-  background-color: $layer;
+  gap: 4px;
+  padding-block: 12px;
+  padding-inline: $spacing-05 $spacing-03;
+  border: 2px solid $background;
+  border-block-start-color: $border-subtle-01;
+  border-radius: 0 0 8px 8px;
+  background-color: $background;
+  min-block-size: 56px;
+  box-sizing: border-box;
+  transition: border-color 0.15s linear;
+
+  &:focus-within {
+    border-color: $focus;
+    border-block-start-color: $focus;
+  }
 
   &__textarea {
     flex: 1;
@@ -808,39 +819,40 @@
     outline: none;
     color: $text-primary;
     font-family: inherit;
-    line-height: 1.4;
-    min-block-size: 20px;
-    max-block-size: 120px;
+    font-size: 14px;
+    letter-spacing: 0.16px;
+    line-height: 26px;
+    min-block-size: 24px;
+    max-block-size: 158px;
     overflow-y: auto;
     scrollbar-width: thin;
 
-    @include type-style('body-compact-01');
-
     &::placeholder {
-      color: $text-placeholder;
+      color: $text-secondary;
     }
   }
 
   &__send {
     flex-shrink: 0;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
+    padding-block-end: 2px;
     inline-size: 32px;
     block-size: 32px;
     border: none;
     background: transparent;
     color: $icon-primary;
     cursor: pointer;
-    border-radius: 50%;
     transition: background-color 70ms ease;
 
     &:hover:not(:disabled) {
       background-color: $layer-hover;
+      border-radius: 50%;
     }
 
     &:disabled {
-      color: $icon-disabled;
+      color: $icon-on-color-disabled;
       cursor: not-allowed;
     }
 

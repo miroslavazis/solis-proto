@@ -32,7 +32,7 @@ export const getRoutes = (
   mcpHandlers = defaultMcpHandlers,
 ) => {
   // Welcome summary — Claude-generated status briefing for the Overview widget
-  app.get('/api/welcome-summary', getSummary);
+  app.post('/api/welcome-summary', getSummary);
 
   // Chat route — classifies intent and returns a Claude-generated response
   app.post('/api/chat', chatHandlers.chat);

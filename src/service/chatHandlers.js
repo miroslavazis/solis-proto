@@ -10,17 +10,19 @@ import { getChatResponse } from './chatService.js';
 /**
  * POST /api/chat
  *
- * Accepts: { message: string }
+ * Accepts: { message: string, userRole?: string, companyContext?: string, workspaceContext?: object }
  * Returns: {
  *   intent: { verb: string|null, noun: string|null, intent: string|null },
- *   message: { role: 'assistant', name: string, segments: Array },
- *   workspaceConfig: Array<{ datasetId: string, title: string }>|null
+ *   message: { role: 'assistant', name: 'watsonx', rawText: string, segments: Array },
+ *   workspaceConfig: Array<{ datasetId: string, title: string }>|null,
+ *   workspaceActions: Array|null
  * }
  *
- * `workspaceConfig` is only populated when intent.verb === 'Analyze'.
+ * `workspaceConfig` is populated when intent.verb === 'Operate'.
+ * `workspaceActions` is populated when Claude invokes the apply_workspace_actions virtual tool.
  */
 export const chat = async (req, res) => {
-  const { message, userRole, workspaceContext } = req.body;
+  const { message, userRole, companyContext, workspaceContext } = req.body;
 
   if (!message || typeof message !== 'string') {
     return res.status(400).json({ message: 'Missing or invalid "message" field' });
@@ -31,6 +33,7 @@ export const chat = async (req, res) => {
       message,
       userRole,
       workspaceContext ?? null,
+      companyContext,
     );
 
     return res.json({
@@ -50,4 +53,3 @@ export const chat = async (req, res) => {
   }
 };
 
-export default { chat };
