@@ -42,7 +42,10 @@ export const WelcomeWidget = ({ config }) => {
         cachedBriefing = data.summary;
         setBriefing(data.summary);
       })
-      .catch(() => setBriefing(null));
+      .catch((err) => {
+        console.error('Welcome summary failed:', err);
+        setBriefing(null);
+      });
   }, []);
 
   return (
